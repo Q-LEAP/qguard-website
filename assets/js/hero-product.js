@@ -70,6 +70,59 @@
 
   const kpiColors = { actions: "#5b4ff0", patterns: "#e5484d", tests: "#e9b12f", runs: "#3fae8c" };
 
+  /* ---------- Language ----------
+   * The demo follows the page language (<html lang>). Labels and sample data are written in English;
+   * on French pages they go through frenchText, with the site's own words (parcours, exécutions).
+   * Selectors (data-test="...") stay in English, as in a real application's code. */
+
+  const isFrench = document.documentElement.lang.toLowerCase().startsWith("fr");
+  const frenchText = {
+    // Interface
+    "← Back": "← Retour", "Action Types": "Types d'action", "Main Patterns": "Parcours principaux", "Test Cases": "Cas de test",
+    "Test Runs": "Exécutions", "Covered": "Couvert", "Not covered": "Non couvert", "BankApp overview": "Vue d'ensemble BankApp",
+    "+ Create Test Case": "+ Créer un cas de test", "Application progress": "Évolution de l'application", "Last 7 days": "7 derniers jours",
+    "Pattern group coverage": "Couverture des parcours", "Recent": "Récents", "covered": "couverts", "Sessions": "Sessions",
+    "Name": "Nom", "Started at": "Début", "Duration": "Durée", "Platform": "Plateforme", "Actions": "Actions", "Patterns": "Parcours",
+    "Open page": "Ouvrir la page", "Recorded actions": "Actions enregistrées", "actions": "actions", "Overview": "Aperçu",
+    "Started": "Début", "Journeys": "Parcours", "Pattern Groups": "Parcours", "Folder": "Dossier", "Seen in sessions": "Vu dans les sessions",
+    "Test cases": "Cas de test", "Start": "Début", "Stop": "Fin", "Step": "Étape", "Application": "Application", "Start action": "Action de départ",
+    "Stop action": "Action de fin", "Associated items": "Éléments associés", "Seen in": "Vu dans", "sessions": "sessions",
+    "★ Main path": "★ Chemin principal", "Verify page": "Vérifier la page", "New test case": "Nouveau cas de test", "Steps": "Étapes",
+    "from the main path of": "issues du chemin principal de", "main path": "chemin principal", "Framework": "Framework",
+    "Save test case": "Enregistrer le cas de test", "Never run": "Jamais exécuté", "Pattern group": "Parcours", "Last run": "Dernière exécution",
+    "▶ Run": "▶ Exécuter", "Test case sequence": "Séquence du cas de test", "Status": "Statut", "Date": "Date", "Engine": "Moteur",
+    "Execution sequence": "Séquence d'exécution", "Commands": "Commandes", "Passed": "Réussi", "Failed": "Échoué", "Running": "En cours",
+    "Waiting": "En attente", "Browser": "Navigateur", "Environment": "Environnement", "Default": "Par défaut", "Executed at": "Exécuté le",
+    "Page Objects": "Page Objects", "Page": "Page", "Elements": "Éléments", "Element": "Élément", "Used in": "Utilisé dans",
+    "Dashboard": "Tableau de bord", "Demo navigation": "Navigation de la démo", "interactive demo": "démo interactive",
+    "Q-Guard demo with sample data": "Démo de Q-Guard avec des données fictives", "Test case saved": "Cas de test enregistré",
+    "Just now": "À l'instant",
+    "Sample chart of action types, patterns, test cases and test runs over 7 days": "Graphique d'exemple : types d'action, parcours, cas de test et exécutions sur 7 jours",
+    // Sample data: pattern groups and their folders
+    "Register User": "Créer un compte", "Login": "Connexion", "Transfer Money": "Virement", "Create Bank Account": "Ajouter un compte bancaire",
+    "Request Payment": "Demander un paiement", "Logout": "Déconnexion", "Before login": "Avant connexion", "Transactions": "Transactions",
+    "Onboarding": "Inscription", "After login": "Après connexion",
+    // Sample data: recorded actions
+    "Click Register User Link": "Cliquer sur le lien Créer un compte", "Fill First Name": "Saisir le prénom", "Fill Last Name": "Saisir le nom",
+    "Fill Username": "Saisir l'identifiant", "Fill Password": "Saisir le mot de passe", "Fill Confirm Password": "Confirmer le mot de passe",
+    "Click Sign Up Button": "Cliquer sur S'inscrire", "Open Sign In page": "Ouvrir la page de connexion", "Click Sign In Button": "Cliquer sur Se connecter",
+    "Click New Transaction": "Cliquer sur Nouvelle transaction", "Select Contact": "Choisir le contact", "Fill Amount": "Saisir le montant",
+    "Fill Note": "Saisir la note", "Click Pay Button": "Cliquer sur Payer", "Click Create Account": "Cliquer sur Ajouter un compte",
+    "Fill Bank Name": "Saisir le nom de la banque", "Fill Routing Number": "Saisir le code banque", "Fill Account Number": "Saisir le numéro de compte",
+    "Click Save Button": "Cliquer sur Enregistrer", "Click Request Button": "Cliquer sur Demander", "Open User Menu": "Ouvrir le menu utilisateur",
+    "Click Logout": "Cliquer sur Déconnexion",
+    // Sample data: test cases and page objects
+    "Register a new user": "Créer un nouvel utilisateur", "Login with valid credentials": "Connexion avec des identifiants valides",
+    "Logout from the user menu": "Déconnexion depuis le menu utilisateur", "Sign Up form": "Formulaire d'inscription",
+    "Sign In form": "Formulaire de connexion", "Transaction form": "Formulaire de transaction", "Bank account form": "Formulaire de compte bancaire",
+    "User menu": "Menu utilisateur", "Notifications list": "Liste des notifications"
+  };
+
+  const tr = (english) => (isFrench && frenchText[english] !== undefined ? frenchText[english] : english);
+  // Sample dates are written "9 Dec, 11:33"; French pages read "9 déc., 11:33".
+  const formatDate = (english) => (isFrench ? english.replace(" Dec", " déc.") : english);
+  const formatSeconds = (seconds) => (isFrench ? seconds.toFixed(1).replace(".", ",") : seconds.toFixed(1)) + " s";
+
   /* ---------- Helpers ---------- */
 
   const findPattern = (id) => patternGroups.find((group) => group.id === Number(id));
@@ -87,7 +140,7 @@
   function badge(status) {
     const labels = { passed: "Passed", failed: "Failed", running: "Running", waiting: "Waiting" };
     const classes = { passed: "pass", failed: "fail", running: "run", waiting: "wait" };
-    return "<span class=\"qgd-badge " + classes[status] + "\">" + labels[status] + "</span>";
+    return "<span class=\"qgd-badge " + classes[status] + "\">" + tr(labels[status]) + "</span>";
   }
 
   function thumbnail(form, hitIndex) {
@@ -100,8 +153,12 @@
   }
 
   function head(title, actions, backTarget) {
-    const back = backTarget ? "<button class=\"qgd-back\" data-go=\"" + backTarget + "\">← Back</button>" : "";
+    const back = backTarget ? "<button class=\"qgd-back\" data-go=\"" + backTarget + "\">" + tr("← Back") + "</button>" : "";
     return "<div class=\"qgd-head\"><div class=\"qgd-h3\">" + title + "</div><div class=\"qgd-head-actions\">" + back + (actions || "") + "</div></div>";
+  }
+
+  function tableHead(labels) {
+    return "<thead><tr>" + labels.map((label) => "<th>" + tr(label) + "</th>").join("") + "</tr></thead>";
   }
 
   function coveredCount() {
@@ -117,109 +174,109 @@
         ["patterns", "Main Patterns", totals.patterns, kpiColors.patterns, "patterns"],
         ["tests", "Test Cases", totals.testCasesBefore + testCases.length, kpiColors.tests, "test-cases"],
         ["runs", "Test Runs", totals.testRunsBefore + testRuns.length, kpiColors.runs, "runs"]
-      ].map((kpi) => "<button class=\"qgd-kpi is-" + kpi[0] + "\" data-go=\"" + kpi[4] + "\" data-kpi=\"" + kpi[0] + "\"><span>" + kpi[1] + "</span><b>" + kpi[2] + "</b></button>").join("");
+      ].map((kpi) => "<button class=\"qgd-kpi is-" + kpi[0] + "\" data-go=\"" + kpi[4] + "\" data-kpi=\"" + kpi[0] + "\"><span>" + tr(kpi[1]) + "</span><b>" + kpi[2] + "</b></button>").join("");
 
       const coverage = patternGroups.map((group) => {
         const covered = group.testCases > 0;
-        return "<button data-go=\"pattern/" + group.id + "\">" + group.name + "</button><span class=\"qgd-muted\">" + (covered ? "Covered" : "Not covered") +
+        return "<button data-go=\"pattern/" + group.id + "\">" + tr(group.name) + "</button><span class=\"qgd-muted\">" + tr(covered ? "Covered" : "Not covered") +
           "</span><span class=\"qgd-pill " + (covered ? "ok" : "no") + "\">" + group.testCases + "</span>";
       }).join("");
 
-      return head("BankApp overview", "<button class=\"qgd-btn\" data-go=\"patterns\">+ Create Test Case</button>") +
+      return head(tr("BankApp overview"), "<button class=\"qgd-btn\" data-go=\"patterns\">" + tr("+ Create Test Case") + "</button>") +
         "<div class=\"qgd-kpis\">" + kpis + "</div>" +
         "<div class=\"qgd-grid qgd-cols-2\">" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Application progress <span class=\"qgd-muted\">Last 7 days</span></div>" + chart() + "</div>" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Pattern group coverage <span class=\"qgd-muted\">Recent · " + coveredCount() + " / " + patternGroups.length + " covered</span></div><div class=\"qgd-cov\">" + coverage + "</div></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Application progress") + " <span class=\"qgd-muted\">" + tr("Last 7 days") + "</span></div>" + chart() + "</div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Pattern group coverage") + " <span class=\"qgd-muted\">" + tr("Recent") + " · " + coveredCount() + " / " + patternGroups.length + " " + tr("covered") + "</span></div><div class=\"qgd-cov\">" + coverage + "</div></div>" +
         "</div>";
     },
 
     sessions() {
       const rows = sessions.map(sessionRow).join("");
-      return head("Sessions <span class=\"qgd-count\" data-session-count>" + totals.sessions + "</span>") +
-        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\"><thead><tr><th>Name</th><th>Started at</th><th>Duration</th><th>Platform</th><th>Actions</th><th>Patterns</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+      return head(tr("Sessions") + " <span class=\"qgd-count\" data-session-count>" + totals.sessions + "</span>") +
+        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Started at", "Duration", "Platform", "Actions", "Patterns"]) + "<tbody>" + rows + "</tbody></table></div>";
     },
 
     session(sessionId) {
       const session = sessions.find((item) => item.id === sessionId) || sessions[0];
       let number = 0;
-      const items = ["<li><span class=\"qgd-num\">" + (++number) + "</span><span>Open page <code>/</code></span><em>0.0 s</em></li>"];
+      const items = ["<li><span class=\"qgd-num\">" + (++number) + "</span><span>" + tr("Open page") + " <code>/</code></span><em>" + formatSeconds(0) + "</em></li>"];
       session.patterns.forEach((patternId) => {
         const group = findPattern(patternId);
         group.steps.forEach((step, index) => {
-          const tag = index === 0 ? " <button class=\"qgd-back\" data-go=\"pattern/" + group.id + "\">↳ " + group.name + "</button>" : "";
-          items.push("<li class=\"is-pattern\"><span class=\"qgd-num\">" + (++number) + "</span><span>" + step[0] + tag + "</span><em>" + (number * 1.7).toFixed(1) + " s</em></li>");
+          const tag = index === 0 ? " <button class=\"qgd-back\" data-go=\"pattern/" + group.id + "\">↳ " + tr(group.name) + "</button>" : "";
+          items.push("<li class=\"is-pattern\"><span class=\"qgd-num\">" + (++number) + "</span><span>" + tr(step[0]) + tag + "</span><em>" + formatSeconds(number * 1.7) + "</em></li>");
         });
       });
       return head(session.id, "", "sessions") +
         "<div class=\"qgd-grid qgd-cols-3\">" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Recorded actions <span class=\"qgd-muted\">" + session.actions + " actions</span></div><ol class=\"qgd-timeline\">" + items.join("") + "</ol></div>" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Overview</div><dl class=\"qgd-dl\"><dt>Started</dt><dd>" + session.started + "</dd><dt>Duration</dt><dd>" + session.duration +
-        "</dd><dt>Platform</dt><dd>" + session.platform + "</dd><dt>Journeys</dt><dd>" + session.patterns.map((id) => findPattern(id).name).join(", ") + "</dd></dl></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Recorded actions") + " <span class=\"qgd-muted\">" + session.actions + " " + tr("actions") + "</span></div><ol class=\"qgd-timeline\">" + items.join("") + "</ol></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Overview") + "</div><dl class=\"qgd-dl\"><dt>" + tr("Started") + "</dt><dd>" + formatDate(tr(session.started)) + "</dd><dt>" + tr("Duration") + "</dt><dd>" + session.duration +
+        "</dd><dt>" + tr("Platform") + "</dt><dd>" + session.platform + "</dd><dt>" + tr("Journeys") + "</dt><dd>" + session.patterns.map((id) => tr(findPattern(id).name)).join(", ") + "</dd></dl></div>" +
         "</div>";
     },
 
     patterns() {
       const rows = patternGroups.map((group) =>
-        "<tr tabindex=\"0\" role=\"link\" data-go=\"pattern/" + group.id + "\"><td class=\"qgd-link\">" + group.name + "</td><td>" + group.folder + "</td><td>" + group.patterns +
+        "<tr tabindex=\"0\" role=\"link\" data-go=\"pattern/" + group.id + "\"><td class=\"qgd-link\">" + tr(group.name) + "</td><td>" + tr(group.folder) + "</td><td>" + group.patterns +
         "</td><td>" + group.sessions + "</td><td><span class=\"qgd-pill " + (group.testCases ? "ok" : "no") + "\">" + group.testCases + "</span></td></tr>").join("");
-      return head("Pattern Groups <span class=\"qgd-count\">" + patternGroups.length + "</span>") +
-        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\"><thead><tr><th>Name</th><th>Folder</th><th>Patterns</th><th>Seen in sessions</th><th>Test cases</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+      return head(tr("Pattern Groups") + " <span class=\"qgd-count\">" + patternGroups.length + "</span>") +
+        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Folder", "Patterns", "Seen in sessions", "Test cases"]) + "<tbody>" + rows + "</tbody></table></div>";
     },
 
     pattern(patternId) {
       const group = findPattern(patternId) || patternGroups[0];
       const path = group.steps.map((step, index) => {
-        const where = index === 0 ? "Start" : index === group.steps.length - 1 ? "Stop" : "Step " + (index + 1);
-        return "<div class=\"qgd-step\">" + thumbnail(group.form, step[1]) + "<b title=\"" + step[0] + "\">" + step[0] + "</b><small>" + where + "</small></div>";
+        const where = index === 0 ? tr("Start") : index === group.steps.length - 1 ? tr("Stop") : tr("Step") + " " + (index + 1);
+        return "<div class=\"qgd-step\">" + thumbnail(group.form, step[1]) + "<b title=\"" + tr(step[0]) + "\">" + tr(step[0]) + "</b><small>" + where + "</small></div>";
       }).join("");
-      return head(group.name, "<button class=\"qgd-btn\" data-go=\"create/" + group.id + "\">+ Create Test Case</button>", "patterns") +
+      return head(tr(group.name), "<button class=\"qgd-btn\" data-go=\"create/" + group.id + "\">" + tr("+ Create Test Case") + "</button>", "patterns") +
         "<div class=\"qgd-grid qgd-cols-3 qgd-gap-below\">" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Overview</div><dl class=\"qgd-dl\"><dt>Folder</dt><dd>Application / " + group.folder + "</dd><dt>Start action</dt><dd class=\"qgd-link\">" + group.steps[0][0] +
-        "</dd><dt>Stop action</dt><dd class=\"qgd-link\">" + group.steps[group.steps.length - 1][0] + "</dd></dl></div>" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Associated items</div><dl class=\"qgd-dl\"><dt>Patterns</dt><dd>" + group.patterns + "</dd><dt>Seen in</dt><dd>" + group.sessions +
-        " sessions</dd><dt>Test cases</dt><dd>" + group.testCases + "</dd></dl></div></div>" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">★ Main path <span class=\"qgd-muted\">" + group.steps.length + " actions</span></div><div class=\"qgd-path\">" + path + "</div></div>";
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Overview") + "</div><dl class=\"qgd-dl\"><dt>" + tr("Folder") + "</dt><dd>" + tr("Application") + " / " + tr(group.folder) + "</dd><dt>" + tr("Start action") + "</dt><dd class=\"qgd-link\">" + tr(group.steps[0][0]) +
+        "</dd><dt>" + tr("Stop action") + "</dt><dd class=\"qgd-link\">" + tr(group.steps[group.steps.length - 1][0]) + "</dd></dl></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Associated items") + "</div><dl class=\"qgd-dl\"><dt>" + tr("Patterns") + "</dt><dd>" + group.patterns + "</dd><dt>" + tr("Seen in") + "</dt><dd>" + group.sessions +
+        " " + tr("sessions") + "</dd><dt>" + tr("Test cases") + "</dt><dd>" + group.testCases + "</dd></dl></div></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("★ Main path") + " <span class=\"qgd-muted\">" + group.steps.length + " " + tr("actions") + "</span></div><div class=\"qgd-path\">" + path + "</div></div>";
     },
 
     create(patternId) {
       const group = findPattern(patternId) || patternGroups[0];
       const options = engines.map((engine) => "<option>" + engine + "</option>").join("");
       const steps = group.steps.map((step, index) =>
-        "<li><span class=\"qgd-num\">" + (index + 1) + "</span><span>" + step[0] + "<br><code>" + selectorFor(step[0]) + "</code></span><em>" + (index === group.steps.length - 1 ? "Verify page /home" : "") + "</em></li>").join("");
-      return head("New test case", "", "pattern/" + group.id) +
+        "<li><span class=\"qgd-num\">" + (index + 1) + "</span><span>" + tr(step[0]) + "<br><code>" + selectorFor(step[0]) + "</code></span><em>" + (index === group.steps.length - 1 ? tr("Verify page") + " /home" : "") + "</em></li>").join("");
+      return head(tr("New test case"), "", "pattern/" + group.id) +
         "<div class=\"qgd-grid qgd-cols-3\">" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Steps <span class=\"qgd-muted\">from the main path of " + group.name + "</span></div><ol class=\"qgd-timeline\">" + steps + "</ol></div>" +
-        "<div class=\"qgd-card\"><div class=\"qgd-field\"><label for=\"qgd-name\">Name</label><input id=\"qgd-name\" class=\"qgd-input\" value=\"" + group.name + " – main path\"></div>" +
-        "<div class=\"qgd-field\"><label for=\"qgd-engine\">Framework</label><select id=\"qgd-engine\" class=\"qgd-select\">" + options + "</select></div>" +
-        "<button class=\"qgd-btn\" data-action=\"save\" data-pattern=\"" + group.id + "\">Save test case</button></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Steps") + " <span class=\"qgd-muted\">" + tr("from the main path of") + " " + tr(group.name) + "</span></div><ol class=\"qgd-timeline\">" + steps + "</ol></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-field\"><label for=\"qgd-name\">" + tr("Name") + "</label><input id=\"qgd-name\" class=\"qgd-input\" value=\"" + tr(group.name) + " – " + tr("main path") + "\"></div>" +
+        "<div class=\"qgd-field\"><label for=\"qgd-engine\">" + tr("Framework") + "</label><select id=\"qgd-engine\" class=\"qgd-select\">" + options + "</select></div>" +
+        "<button class=\"qgd-btn\" data-action=\"save\" data-pattern=\"" + group.id + "\">" + tr("Save test case") + "</button></div>" +
         "</div>";
     },
 
     "test-cases"() {
       const rows = testCases.map((testCase) =>
-        "<tr tabindex=\"0\" role=\"link\" data-go=\"test-case/" + testCase.id + "\"><td class=\"qgd-link\">" + testCase.name + "</td><td>" + findPattern(testCase.patternId).name + "</td><td><span class=\"qgd-badge tag\">" + testCase.engine +
-        "</span></td><td>" + (testCase.lastRun ? badge(testCase.lastRun) : "<span class=\"qgd-muted\">Never run</span>") + "</td></tr>").join("");
-      return head("Test Cases <span class=\"qgd-count\">" + testCases.length + "</span>", "<button class=\"qgd-btn\" data-go=\"patterns\">+ Create Test Case</button>") +
-        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\"><thead><tr><th>Name</th><th>Pattern group</th><th>Framework</th><th>Last run</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+        "<tr tabindex=\"0\" role=\"link\" data-go=\"test-case/" + testCase.id + "\"><td class=\"qgd-link\">" + tr(testCase.name) + "</td><td>" + tr(findPattern(testCase.patternId).name) + "</td><td><span class=\"qgd-badge tag\">" + testCase.engine +
+        "</span></td><td>" + (testCase.lastRun ? badge(testCase.lastRun) : "<span class=\"qgd-muted\">" + tr("Never run") + "</span>") + "</td></tr>").join("");
+      return head(tr("Test Cases") + " <span class=\"qgd-count\">" + testCases.length + "</span>", "<button class=\"qgd-btn\" data-go=\"patterns\">" + tr("+ Create Test Case") + "</button>") +
+        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Pattern group", "Framework", "Last run"]) + "<tbody>" + rows + "</tbody></table></div>";
     },
 
     "test-case"(testCaseId) {
       const testCase = findTestCase(testCaseId) || testCases[0];
       const group = findPattern(testCase.patternId);
       const steps = group.steps.map((step, index) =>
-        "<li><span class=\"qgd-num\">" + (index + 1) + "</span><span>" + step[0] + "<br><code>" + selectorFor(step[0]) + "</code></span><em></em></li>").join("");
-      return head(testCase.name, "<button class=\"qgd-btn\" data-action=\"run\" data-test-case=\"" + testCase.id + "\">▶ Run</button>", "test-cases") +
+        "<li><span class=\"qgd-num\">" + (index + 1) + "</span><span>" + tr(step[0]) + "<br><code>" + selectorFor(step[0]) + "</code></span><em></em></li>").join("");
+      return head(tr(testCase.name), "<button class=\"qgd-btn\" data-action=\"run\" data-test-case=\"" + testCase.id + "\">" + tr("▶ Run") + "</button>", "test-cases") +
         "<div class=\"qgd-grid qgd-cols-3\">" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Test case sequence</div><ol class=\"qgd-timeline\">" + steps + "</ol></div>" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Overview</div><dl class=\"qgd-dl\"><dt>Pattern group</dt><dd class=\"qgd-link\">" + group.name + "</dd><dt>Framework</dt><dd><span class=\"qgd-badge tag\">" + testCase.engine +
-        "</span></dd><dt>Last run</dt><dd>" + (testCase.lastRun ? badge(testCase.lastRun) : "Never run") + "</dd></dl></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Test case sequence") + "</div><ol class=\"qgd-timeline\">" + steps + "</ol></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Overview") + "</div><dl class=\"qgd-dl\"><dt>" + tr("Pattern group") + "</dt><dd class=\"qgd-link\">" + tr(group.name) + "</dd><dt>" + tr("Framework") + "</dt><dd><span class=\"qgd-badge tag\">" + testCase.engine +
+        "</span></dd><dt>" + tr("Last run") + "</dt><dd>" + (testCase.lastRun ? badge(testCase.lastRun) : tr("Never run")) + "</dd></dl></div>" +
         "</div>";
     },
 
     runs() {
       const rows = testRuns.slice().reverse().map(runRow).join("");
-      return head("Test Runs <span class=\"qgd-count\" data-run-total>" + testRuns.length + "</span>") +
-        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\"><thead><tr><th>Name</th><th>Status</th><th>Date</th><th>Duration</th><th>Engine</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+      return head(tr("Test Runs") + " <span class=\"qgd-count\" data-run-total>" + testRuns.length + "</span>") +
+        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Status", "Date", "Duration", "Engine"]) + "<tbody>" + rows + "</tbody></table></div>";
     },
 
     run(runId) {
@@ -227,31 +284,31 @@
       const testCase = findTestCase(run.testCaseId);
       const group = findPattern(testCase.patternId);
       const steps = group.steps.map((step, index) =>
-        "<li data-run-step=\"" + index + "\"><span class=\"qgd-num\">" + (index + 1) + "</span><span>" + step[0] + "<br><code>" + selectorFor(step[0]) +
-        "</code></span><span class=\"qgd-badge wait\">Waiting</span><em></em><i class=\"qgd-runbar\" aria-hidden=\"true\"></i></li>").join("");
+        "<li data-run-step=\"" + index + "\"><span class=\"qgd-num\">" + (index + 1) + "</span><span>" + tr(step[0]) + "<br><code>" + selectorFor(step[0]) +
+        "</code></span><span class=\"qgd-badge wait\">" + tr("Waiting") + "</span><em></em><i class=\"qgd-runbar\" aria-hidden=\"true\"></i></li>").join("");
       const donut = "<svg class=\"qgd-donut\" viewBox=\"0 0 118 118\" aria-hidden=\"true\"><circle cx=\"59\" cy=\"59\" r=\"46\" stroke=\"#ececf3\"/>" +
         "<circle class=\"qgd-donut-value\" cx=\"59\" cy=\"59\" r=\"46\" stroke=\"#3fae8c\" pathLength=\"100\" stroke-dasharray=\"0 100\" transform=\"rotate(-90 59 59)\"/></svg>";
-      return head("<span class=\"qgd-badge wait\" data-run-status aria-live=\"polite\">Waiting</span> " + testCase.name + "-" + run.id, "", "runs") +
+      return head("<span class=\"qgd-badge wait\" data-run-status aria-live=\"polite\">" + tr("Waiting") + "</span> " + tr(testCase.name) + "-" + run.id, "", "runs") +
         "<div class=\"qgd-grid qgd-cols-3\">" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Execution sequence <span class=\"qgd-muted\" data-run-count>0 / " + group.steps.length + "</span></div><ol class=\"qgd-timeline qgd-seq\">" + steps + "</ol></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Execution sequence") + " <span class=\"qgd-muted\" data-run-count>0 / " + group.steps.length + "</span></div><ol class=\"qgd-timeline qgd-seq\">" + steps + "</ol></div>" +
         "<div class=\"qgd-grid qgd-start\">" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Commands</div><div class=\"qgd-donut-row\">" + donut +
-        "<div class=\"qgd-legend\"><span class=\"qgd-pill ok\" data-run-percent>0%</span><span>Passed</span><b data-run-passed>0</b><span class=\"qgd-pill no\">0%</span><span>Failed</span><b>0</b></div></div></div>" +
-        "<div class=\"qgd-card\"><div class=\"qgd-h4\">Overview</div><dl class=\"qgd-dl\"><dt>Engine</dt><dd><span class=\"qgd-badge tag\">" + testCase.engine + "</span></dd><dt>Browser</dt><dd>Chrome</dd><dt>Environment</dt><dd>Default</dd><dt>Executed at</dt><dd>" + run.date + "</dd></dl></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Commands") + "</div><div class=\"qgd-donut-row\">" + donut +
+        "<div class=\"qgd-legend\"><span class=\"qgd-pill ok\" data-run-percent>0%</span><span>" + tr("Passed") + "</span><b data-run-passed>0</b><span class=\"qgd-pill no\">0%</span><span>" + tr("Failed") + "</span><b>0</b></div></div></div>" +
+        "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Overview") + "</div><dl class=\"qgd-dl\"><dt>" + tr("Engine") + "</dt><dd><span class=\"qgd-badge tag\">" + testCase.engine + "</span></dd><dt>" + tr("Browser") + "</dt><dd>Chrome</dd><dt>" + tr("Environment") + "</dt><dd>" + tr("Default") + "</dd><dt>" + tr("Executed at") + "</dt><dd>" + formatDate(run.date) + "</dd></dl></div>" +
         "</div></div>";
     },
 
     "page-objects"() {
-      const rows = pageObjects.map((item) => "<tr><td class=\"qgd-link\">" + item[0] + "</td><td><code>" + item[1] + "</code></td><td>" + item[2] + "</td></tr>").join("");
-      return head("Page Objects <span class=\"qgd-count\">" + pageObjects.length + "</span>") +
-        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\"><thead><tr><th>Name</th><th>Page</th><th>Elements</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+      const rows = pageObjects.map((item) => "<tr><td class=\"qgd-link\">" + tr(item[0]) + "</td><td><code>" + item[1] + "</code></td><td>" + item[2] + "</td></tr>").join("");
+      return head(tr("Page Objects") + " <span class=\"qgd-count\">" + pageObjects.length + "</span>") +
+        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Page", "Elements"]) + "<tbody>" + rows + "</tbody></table></div>";
     },
 
     "action-types"() {
       const rows = [];
-      patternGroups.forEach((group) => group.steps.forEach((step) => rows.push("<tr><td class=\"qgd-link\">" + step[0] + "</td><td><code>" + selectorFor(step[0]) + "</code></td><td>" + group.name + "</td></tr>")));
-      return head("Action Types <span class=\"qgd-count\">352</span>") +
-        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\"><thead><tr><th>Name</th><th>Element</th><th>Used in</th></tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+      patternGroups.forEach((group) => group.steps.forEach((step) => rows.push("<tr><td class=\"qgd-link\">" + tr(step[0]) + "</td><td><code>" + selectorFor(step[0]) + "</code></td><td>" + tr(group.name) + "</td></tr>")));
+      return head(tr("Action Types") + " <span class=\"qgd-count\">352</span>") +
+        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Element", "Used in"]) + "<tbody>" + rows.join("") + "</tbody></table></div>";
     }
   };
 
@@ -267,18 +324,21 @@
     const y = (value) => 170 - value * 0.4;
     const grid = [0, 100, 200, 300, 400].map((value) => "<line x1=\"30\" x2=\"600\" y1=\"" + y(value) + "\" y2=\"" + y(value) + "\"/><text x=\"0\" y=\"" + (y(value) + 3) + "\">" + value + "</text>").join("");
     const lines = series.map((serie) => "<path stroke=\"" + serie[0] + "\" d=\"M" + serie[1].map((value, index) => x(index) + " " + y(value)).join(" L") + "\"/>").join("");
-    const labels = days.map((day, index) => "<text x=\"" + (x(index) - 12) + "\" y=\"186\">" + day + "</text>").join("");
-    return "<svg class=\"qgd-chart\" viewBox=\"0 0 610 190\" role=\"img\" aria-label=\"Sample chart of action types, patterns, test cases and test runs over 7 days\">" + grid + lines + labels + "</svg>";
+    // The last date is right-aligned on the chart edge so a longer label ("9 déc.") is not cut off.
+    const labels = days.map((day, index) => index === days.length - 1
+      ? "<text x=\"610\" y=\"186\" text-anchor=\"end\">" + formatDate(day) + "</text>"
+      : "<text x=\"" + (x(index) - 12) + "\" y=\"186\">" + formatDate(day) + "</text>").join("");
+    return "<svg class=\"qgd-chart\" viewBox=\"0 0 610 190\" role=\"img\" aria-label=\"" + tr("Sample chart of action types, patterns, test cases and test runs over 7 days") + "\">" + grid + lines + labels + "</svg>";
   }
 
   function sessionRow(session) {
-    return "<tr tabindex=\"0\" role=\"link\" data-go=\"session/" + session.id + "\"><td class=\"qgd-link\">" + session.id + "</td><td>" + session.started + "</td><td>" + session.duration +
+    return "<tr tabindex=\"0\" role=\"link\" data-go=\"session/" + session.id + "\"><td class=\"qgd-link\">" + session.id + "</td><td>" + formatDate(tr(session.started)) + "</td><td>" + session.duration +
       "</td><td>" + session.platform + "</td><td>" + session.actions + "</td><td>" + session.patterns.length + "</td></tr>";
   }
 
   function runRow(run) {
     const testCase = findTestCase(run.testCaseId);
-    return "<tr tabindex=\"0\" role=\"link\" data-go=\"run/" + run.id + "\"><td class=\"qgd-link\">" + testCase.name + "-" + run.id + "</td><td>" + badge(run.status) + "</td><td>" + run.date + "</td><td>" + run.duration +
+    return "<tr tabindex=\"0\" role=\"link\" data-go=\"run/" + run.id + "\"><td class=\"qgd-link\">" + tr(testCase.name) + "-" + run.id + "</td><td>" + badge(run.status) + "</td><td>" + formatDate(run.date) + "</td><td>" + run.duration +
       "</td><td><span class=\"qgd-badge tag\">" + testCase.engine + "</span></td></tr>";
   }
 
@@ -298,10 +358,10 @@
 
   const stage = demoRoot.querySelector(".qgd-stage");
   stage.innerHTML =
-    "<div class=\"qgd-app\" role=\"region\" aria-roledescription=\"interactive demo\" aria-label=\"Q-Guard demo with sample data\">" +
+    "<div class=\"qgd-app\" role=\"region\" aria-roledescription=\"" + tr("interactive demo") + "\" aria-label=\"" + tr("Q-Guard demo with sample data") + "\">" +
     "<div class=\"qgd-top\"><span class=\"qgd-logo\">Q-GUARD</span><span class=\"qgd-appsel\"><b>BA</b>BankApp</span></div>" +
-    "<nav class=\"qgd-side\" aria-label=\"Demo navigation\"><div class=\"qgd-side-app\"><b>BA</b>BankApp</div>" +
-    navItems.map((item) => "<button class=\"qgd-nav\" data-go=\"" + item[0] + "\" data-nav=\"" + item[0] + "\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + icons[item[0]] + "</svg>" + item[1] + "</button>").join("") +
+    "<nav class=\"qgd-side\" aria-label=\"" + tr("Demo navigation") + "\"><div class=\"qgd-side-app\"><b>BA</b>BankApp</div>" +
+    navItems.map((item) => "<button class=\"qgd-nav\" data-go=\"" + item[0] + "\" data-nav=\"" + item[0] + "\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + icons[item[0]] + "</svg>" + tr(item[1]) + "</button>").join("") +
     "</nav><div class=\"qgd-main\"></div></div>";
 
   const app = stage.querySelector(".qgd-app");
@@ -358,14 +418,14 @@
     testCases.push(testCase);
     group.testCases += 1;
     go("test-case/" + testCase.id);
-    toast("Test case saved · " + engine);
+    toast(tr("Test case saved") + " · " + engine);
   }
 
   function setBadge(element, status) {
     const labels = { passed: "Passed", running: "Running", waiting: "Waiting" };
     const classes = { passed: "pass", running: "run", waiting: "wait" };
     element.className = "qgd-badge " + classes[status];
-    element.textContent = labels[status];
+    element.textContent = tr(labels[status]);
   }
 
   // Paints a run's progress in place: no re-render, so rows, donut and counters animate smoothly.

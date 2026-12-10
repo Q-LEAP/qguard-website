@@ -106,7 +106,7 @@ The reCAPTCHA site key is bound to `q-guard.app`; on the github.io preview Googl
 
 Each page has a title (≤ 65 characters), a meta description (≤ 160), Open Graph and Twitter tags, and a canonical URL pointing at `https://q-guard.app/…`. Social images use absolute `https://q-guard.app/assets/images/…` URLs (valid once the domain is switched). Titles, descriptions and content were rewritten on 2026-09-29 following the SEO & GEO implementation plan (Roso SEO Squad, 2026-09-25).
 
-- `lang="en"` / `og:locale en_GB` on English pages; `lang="fr"` on the privacy policy and `/fr/`. `main.js` picks the lightbox labels from `<html lang>`.
+- `lang="en"` / `og:locale en_GB` on English pages; `lang="fr"` on the privacy policy and `/fr/`. `main.js` picks the lightbox labels from `<html lang>`. `hero-product.js` (home hero demo, on `/` and `/fr/`) does the same: its labels and sample data are written in English and go through its `frenchText` table on French pages; `data-test` selectors stay in English.
 - Structured data: every page carries the same JSON-LD `@graph` (Q-Leap `Organization` + Q-Guard `SoftwareApplication`, with the Chrome Web Store extension in `sameAs`). The FAQ adds a `FAQPage` whose answers are the exact page text: **when a FAQ answer changes, update the JSON-LD too.** `/security-and-data/` also adds `WebPage` (about the `SoftwareApplication`), `BreadcrumbList` and its own `FAQPage`, same rule. Add LinkedIn / G2 / YouTube profiles to `sameAs` when they exist.
 - `/` and `/fr/` declare each other with `hreflang` (+ `x-default`), also in `sitemap.xml`.
 - New pages must be added to `sitemap.xml`, `llms.txt`, the footer "Links" menu of every page and, if relevant, the header menu.

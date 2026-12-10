@@ -1,0 +1,178 @@
+/*
+ * Prototype "refonte" additions, shared by every page.
+ * Uses the existing palette (#4A3BEB violet, #3A3B74 navy headings, #0E0D2C dark, #38C5AB teal) and Lato.
+ */
+:root {
+  --qg-violet: #4A3BEB;
+  --qg-violet-dark: #2C0EFE;
+  --qg-navy: #3A3B74;
+  --qg-ink: #0E0D2C;
+  --qg-teal: #38C5AB;
+  --qg-text: #5C5C5C;
+  --qg-line: #E8E8F0;
+  --qg-tint: #F4F3FE;
+  --qg-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- Product screenshots (replace the iMac mockups) ---------- */
+.qg-shot { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff;
+  box-shadow: 0 24px 60px -24px rgba(14, 13, 44, .35), 0 0 0 1px rgba(14, 13, 44, .06); }
+.elementor-image-carousel .qg-shot { box-shadow: 0 0 0 1px rgba(14, 13, 44, .08); }
+
+/* ---------- "Who it's for" menu ---------- */
+.qg-roles-item { position: relative; }
+.qg-roles-toggle::before { content: ""; float: right; width: 7px; height: 7px; margin: 5px 0 0 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .25s var(--qg-ease); }
+.qg-roles-item.is-open .qg-roles-toggle::before { transform: translateY(3px) rotate(-135deg); }
+.qg-roles-panel { position: absolute; top: 100%; left: 50%; z-index: 1000; width: 620px; padding: 14px; margin-left: -310px;
+  background: #fff; border-radius: 14px; box-shadow: 0 24px 60px -16px rgba(14, 13, 44, .35), 0 0 0 1px rgba(14, 13, 44, .06);
+  opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .25s var(--qg-ease), transform .25s var(--qg-ease), visibility 0s .25s; }
+.qg-roles-item.is-open .qg-roles-panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.qg-roles-panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.qg-roles-panel a { display: flex; text-align: left; justify-content: flex-start; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; color: var(--qg-navy) !important; text-decoration: none; transition: background-color .2s ease; }
+.qg-roles-panel a:hover, .qg-roles-panel a:focus-visible { background: var(--qg-tint); }
+.qg-roles-panel a:focus-visible, .qg-roles-pick button:focus-visible, .qg-roles-toggle:focus-visible { outline: 2px solid var(--qg-violet); outline-offset: 2px; }
+.qg-roles-panel b { display: block; font: 700 14px/1.3 Lato, sans-serif; color: var(--qg-navy); }
+.qg-roles-panel small { display: block; font: 400 13px/1.4 Lato, sans-serif; color: var(--qg-text); margin-top: 2px; }
+.qg-role-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--qg-tint); color: var(--qg-violet); }
+.qg-role-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 767px) {
+  .qg-roles-toggle::before { display: none; }
+  .qg-roles-panel { position: static; width: auto; margin: 0 0 8px; padding: 4px 0; box-shadow: none; background: transparent; opacity: 1; visibility: visible; transform: none; display: none; }
+  .qg-roles-item.is-open .qg-roles-panel { display: block; }
+  .qg-roles-panel ul { grid-template-columns: 1fr; }
+  /* The mobile menu sits on a dark background: same white as the other menu links. */
+  .qg-roles-panel a { color: #fff !important; padding: 8px 15px; }
+  .qg-roles-panel b { color: #fff; font-weight: 400; font-size: 15px; }
+  .qg-roles-panel small { display: none; }
+  .qg-role-icon { width: 26px; height: 26px; background: rgba(255,255,255,.12); color: #fff; }
+}
+
+/* ---------- Output frameworks strip ---------- */
+.qg-stack { padding: 34px 20px 10px; text-align: center; background: #fff; }
+.qg-stack p { margin: 0 0 14px; font: 700 12px/1.4 Lato, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6e6e88; }
+.qg-stack ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.qg-stack li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--qg-line); border-radius: 999px; font: 700 15px/1 Lato, sans-serif; color: var(--qg-navy); background: #fff; }
+.qg-stack li span { font-weight: 400; color: var(--qg-text); font-size: 14px; }
+.qg-stack li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--qg-violet); }
+.qg-stack li.is-robot::before { background: var(--qg-teal); }
+.qg-stack li.is-playwright::before { background: #FF5264; }
+
+/* ---------- Role picker (home) ---------- */
+.qg-roles-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; padding: 0; list-style: none; }
+.qg-roles-pick button { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; border-radius: 999px; padding: 8px 14px;
+  font: 400 14px/1 Lato, sans-serif; cursor: pointer; transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+.qg-roles-pick button:hover { border-color: rgba(255,255,255,.5); }
+.qg-roles-pick button[aria-selected="true"] { background: #fff; border-color: #fff; color: var(--qg-violet); font-weight: 700; }
+.qg-role-panel[hidden] { display: none; }
+.qg-role-panel { animation: qg-role-in .45s var(--qg-ease); }
+@keyframes qg-role-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.qg-role-visual { position: relative; }
+.qg-role-visual img { transition: opacity .35s ease; }
+.qg-role-visual img[hidden] { display: none; }
+
+/* ---------- Security block ---------- */
+.qg-trust { padding: 80px 20px; background: #F8F8F8; }
+.qg-trust-inner { max-width: 1140px; margin: 0 auto; }
+.qg-trust .qg-eyebrow { margin: 0 0 10px; font: 700 14px/1.4 Lato, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--qg-violet); }
+.qg-trust h2 { margin: 0 0 34px; max-width: 720px; font: 700 34px/1.2 Lato, sans-serif; color: var(--qg-navy); }
+.qg-trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.qg-trust-card { background: #fff; border-radius: 14px; padding: 26px 24px; box-shadow: 0 0 0 1px var(--qg-line); transition: transform .3s var(--qg-ease), box-shadow .3s var(--qg-ease); }
+.qg-trust-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -20px rgba(14, 13, 44, .3), 0 0 0 1px var(--qg-line); }
+.qg-trust-card h3 { margin: 16px 0 8px; font: 700 19px/1.3 Lato, sans-serif; color: var(--qg-navy); }
+.qg-trust-card p { margin: 0; font: 400 16px/1.6 Lato, sans-serif; color: var(--qg-text); }
+.qg-trust-card .qg-role-icon { width: 46px; height: 46px; border-radius: 12px; }
+.qg-trust-card .qg-role-icon svg { width: 22px; height: 22px; }
+.qg-trust-link { display: inline-block; margin-top: 20px; padding: 6px 0; font: 700 15px/1.4 Lato, sans-serif; color: var(--qg-violet) !important; }
+.qg-trust-link::after { content: " →"; }
+
+/* ---------- How it works: numbered timeline ---------- */
+.qg-steps { max-width: 1140px; margin: 0 auto !important; padding: 70px 20px 40px !important; list-style: none; counter-reset: qg-step; position: relative; }
+/* Rail drawn per step so it always lines up with the numbers. */
+.qg-step::after { content: ""; position: absolute; left: 21px; top: 52px; bottom: 4px; width: 2px; background: linear-gradient(var(--qg-violet), var(--qg-teal)); opacity: .25; }
+.qg-step:last-child::after { display: none; }
+.qg-step { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; padding: 0 0 64px; margin: 0; list-style: none; }
+.qg-step::marker, .qg-step::before { content: none !important; display: none !important; }
+.qg-step-num { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--qg-violet); color: #fff; font: 700 17px/1 Lato, sans-serif; box-shadow: 0 0 0 6px #fff; align-self: start; margin-top: 4px; }
+.qg-step h2 { margin: 0 0 10px; font: 700 26px/1.25 Lato, sans-serif; color: var(--qg-navy); }
+.qg-step p { margin: 0; font: 400 17px/1.65 Lato, sans-serif; color: var(--qg-text); }
+.qg-step-visual { align-self: start; }
+.qg-step h2 { margin-top: 6px !important; }
+
+/* Mask visual drawn in HTML: a sign-in form whose password is masked. */
+.qg-mask { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 24px 60px -24px rgba(14, 13, 44, .35), 0 0 0 1px rgba(14, 13, 44, .06); font: 400 14px/1.4 Lato, sans-serif; color: var(--qg-navy); }
+.qg-mask dl { display: grid; grid-template-columns: minmax(64px, 120px) minmax(0, 1fr); gap: 10px 14px; margin: 0; align-items: center; }
+.qg-mask dt { font-weight: 700; }
+.qg-mask dd { margin: 0; padding: 8px 10px; border-radius: 8px; background: #F6F6FA; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.qg-mask dd.is-masked { background: #EAF8F4; color: #1f8f6f; }
+.qg-mask small { display: block; margin-top: 14px; color: #63637d; font-size: 12px; }
+
+/* ---------- Features: card grid ---------- */
+.qg-features { max-width: 1180px; margin: 0 auto; padding: 70px 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.qg-feature { display: flex; flex-direction: column; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--qg-line); transition: transform .3s var(--qg-ease), box-shadow .3s var(--qg-ease); }
+.qg-feature:hover { transform: translateY(-4px); box-shadow: 0 22px 48px -24px rgba(14, 13, 44, .35), 0 0 0 1px var(--qg-line); }
+.qg-feature-media { height: 190px; overflow: hidden; background: var(--qg-tint); padding: 18px 18px 0; }
+.qg-feature-media img { display: block; width: 100%; height: auto; border-radius: 10px 10px 0 0; box-shadow: 0 0 0 1px rgba(14, 13, 44, .06); }
+.qg-feature-media.is-stack { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 18px; }
+.qg-feature-media.is-stack span { padding: 8px 12px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--qg-line); font: 700 13px/1 Lato, sans-serif; color: var(--qg-navy); }
+.qg-feature-body { padding: 22px 22px 26px; }
+.qg-feature-body .qg-role-icon { margin-bottom: 14px; }
+.qg-feature h3 { margin: 0 0 8px; font: 700 20px/1.3 Lato, sans-serif; color: var(--qg-navy); }
+.qg-feature p { margin: 0; font: 400 16px/1.6 Lato, sans-serif; color: var(--qg-text); }
+
+/* ---------- Footer columns ---------- */
+.footer .qg-footer-links { margin: 0; padding: 0; list-style: none; }
+.footer .qg-footer-links li { margin: 0 0 8px; }
+.footer .qg-footer-links a { color: inherit; }
+.footer .qg-footer-links a:hover { color: #fff; }
+
+@media (max-width: 1024px) {
+  .qg-features { grid-template-columns: 1fr 1fr; }
+  .qg-trust-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .qg-features { grid-template-columns: 1fr; padding: 40px 16px; }
+  .qg-step { grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding-bottom: 44px; }
+  .qg-mask { padding: 16px; }
+  .qg-mask dl { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+  .qg-mask dd { padding: 7px 9px; font-size: 12px; }
+  .qg-step-visual { grid-column: 2; }
+  .qg-trust { padding: 56px 16px; }
+  .qg-trust h2 { font-size: 27px; }
+  .qg-roles-pick button { font-size: 13px; padding: 7px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qg-roles-panel, .qg-role-panel, .qg-trust-card, .qg-feature, .qg-roles-toggle::before { transition: none !important; animation: none !important; }
+}
+
+.screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Keyboard focus ring for every link and button; :focus-visible keeps mouse clicks unchanged. */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--qg-violet); outline-offset: 3px; }
+.navbar a:focus-visible, .navbar button:focus-visible, .footer a:focus-visible, a.elementor-button:focus-visible { outline-color: currentColor; }
+
+/* Phones: main.js turns the transparent header into a normal one once it runs. Applying the
+   same state in CSS keeps the page from jumping down 90px (layout shift) and shows the final
+   logo from the first paint. Touch tablets wider than 767px still rely on main.js. */
+@media (max-width: 767px) {
+  .banner[data-transparent-header="true"] { position: relative; }
+  .banner[data-transparent-header="true"] #logo .logo-trans { display: none; }
+  .banner[data-transparent-header="true"] #logo .logo-main { display: inline; }
+}
+
+/* "Why Q-Guard" screenshot: the old Elementor rule gave it a dark 1px border and rounded only
+   the right-hand corners. Same frame as the other product shots instead. */
+.elementor .elementor-element.elementor-element-da0d023 img.qg-shot {
+  border: 1px solid rgba(14, 13, 44, .10);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -12px rgba(14, 13, 44, .22);
+  /* The capture is cropped flush on the left: give it an even margin in the app's own background. */
+  padding: 12px;
+  background: #f7f6fd;
+  box-sizing: border-box;
+}
+@media (max-width: 767px) { .elementor .elementor-element.elementor-element-da0d023 img.qg-shot { border-radius: 8px; padding: 6px; } }
+/* On phones the column keeps its desktop right padding, which pushed the shot off-centre. */
+@media (max-width: 767px) {
+  .elementor-widget-wrap:has(> .elementor-element-da0d023) { padding-left: 0 !important; padding-right: 0 !important; }
+}

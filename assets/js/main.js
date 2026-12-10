@@ -317,10 +317,10 @@
         <button type="button" class="qg-lightbox__tool qg-lightbox__zoom" aria-label="Zoom"><i class="eicon-zoom-in-bold" aria-hidden="true"></i></button>
         <button type="button" class="qg-lightbox__tool qg-lightbox__share" aria-label="${lightboxLabels.share}" aria-expanded="false"><i class="eicon-share-arrow" aria-hidden="true"></i></button>
         <div class="qg-lightbox__share-links" hidden>
-          <a data-share="facebook" target="_blank" rel="noopener"><i class="fab fa-facebook" aria-hidden="true"></i>${lightboxLabels.facebook}</a>
-          <a data-share="twitter" target="_blank" rel="noopener"><i class="fab fa-twitter" aria-hidden="true"></i>${lightboxLabels.twitter}</a>
-          <a data-share="pinterest" target="_blank" rel="noopener"><i class="fab fa-pinterest" aria-hidden="true"></i>${lightboxLabels.pinterest}</a>
-          <a data-share="download" download><i class="fas fa-download" aria-hidden="true"></i>${lightboxLabels.download}</a>
+          <a href="#" data-share="facebook" target="_blank" rel="noopener"><i class="fab fa-facebook" aria-hidden="true"></i>${lightboxLabels.facebook}</a>
+          <a href="#" data-share="twitter" target="_blank" rel="noopener"><i class="fab fa-twitter" aria-hidden="true"></i>${lightboxLabels.twitter}</a>
+          <a href="#" data-share="pinterest" target="_blank" rel="noopener"><i class="fab fa-pinterest" aria-hidden="true"></i>${lightboxLabels.pinterest}</a>
+          <a href="#" data-share="download" download><i class="fas fa-download" aria-hidden="true"></i>${lightboxLabels.download}</a>
         </div>
       </div>
       <button type="button" class="qg-lightbox__close" aria-label="${lightboxLabels.close}"><i class="eicon-close" aria-hidden="true"></i></button>
@@ -413,7 +413,7 @@
     const button = document.createElement('a');
     button.id = 'scrollUp';
     button.href = '#top';
-    button.setAttribute('aria-label', 'Retour en haut');
+    button.setAttribute('aria-label', document.documentElement.lang.startsWith('fr') ? 'Retour en haut' : 'Back to top');
     button.style.position = 'fixed';
     button.style.zIndex = '2147483647';
     button.style.display = 'none';

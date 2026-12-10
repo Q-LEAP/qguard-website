@@ -176,3 +176,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 @media (max-width: 767px) {
   .elementor-widget-wrap:has(> .elementor-element-da0d023) { padding-left: 0 !important; padding-right: 0 !important; }
 }
+
+/* ---------- Card bands reused for proof, key concepts and reuse ---------- */
+.qg-trust.is-white { background: #fff; }
+.qg-trust-card .qg-stat { margin: 0 0 4px; font: 900 40px/1.1 Lato, sans-serif; color: var(--qg-violet); }
+.qg-stat + h3 { margin-top: 6px; }
+.qg-trust-card > h3:first-child { margin-top: 0; }
+.qg-trust-note { max-width: 760px; margin: 24px 0 0; font: 400 16px/1.6 Lato, sans-serif; color: var(--qg-text); }

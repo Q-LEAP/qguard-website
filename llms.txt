@@ -16,6 +16,19 @@
 - [FAQ](https://q-guard.app/support-help-faq/): licence, installation, data, trial
 - [Q-Guard Test Runner](https://chromewebstore.google.com/detail/q-guard-test-runner/aefoifepleogeiicaclpdldfjppdpjbd): browser extension that runs Q-Guard test cases locally
 
+## Key concepts
+
+- Session: everything a user did during one visit, captured action by action, with a screenshot of each action.
+- Action: one gesture with its value (for example typing a username); passwords are always masked.
+- Action type: the gesture itself, the same for every user; the value changes from one user to the next.
+- Pattern: a sequence of actions that forms one usage, such as Login; patterns are recognised automatically and reused from one test case to the next.
+- Test case: patterns put together by a functional tester, with values and checks, without writing code. Test cases are grouped in test suites and replayed at every release.
+
+## Results
+
+- In a recent proof of concept, four test cases were built with Q-Guard in 1 h 20, against an estimated 7 to 14 hours with Playwright alone.
+- For one of them, a functional tester needed 20 minutes in Q-Guard without writing code, against 4 hours for an automation engineer writing Playwright.
+
 ## Security and data handling
 
 - Deployment: on-premise only today, installed on the customer's own servers by the Q-Leap team; a hosted SaaS version is planned.

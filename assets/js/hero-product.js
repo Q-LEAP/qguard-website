@@ -603,18 +603,27 @@
   /* ---------- Linear-style tilt that flattens on scroll ---------- */
 
   const frame = demoRoot.querySelector(".qgd-frame");
+  // Phones have no tilt (hero-product.css sets transform: none below 768px): nothing to update there.
+  const flatLayout = window.matchMedia("(max-width: 767px)");
   if (!reduceMotion) {
+    let shownTilt = null;
     const tiltFrame = () => {
+      if (flatLayout.matches) return;
       const progress = Math.min(Math.max(window.scrollY / 380, 0), 1);
-      frame.style.setProperty("--qgd-tilt", (14 * (1 - progress)).toFixed(2) + "deg");
+      const tilt = (14 * (1 - progress)).toFixed(2);
+      // Once the frame is flat, further scrolling must not restyle it on every frame.
+      if (tilt === shownTilt) return;
+      shownTilt = tilt;
+      frame.style.setProperty("--qgd-tilt", tilt + "deg");
       frame.style.setProperty("--qgd-scale", (0.95 + 0.05 * progress).toFixed(3));
     };
     let tiltQueued = false;
     window.addEventListener("scroll", () => {
-      if (tiltQueued) return;
+      if (tiltQueued || flatLayout.matches) return;
       tiltQueued = true;
       requestAnimationFrame(() => { tiltQueued = false; tiltFrame(); });
     }, { passive: true });
+    flatLayout.addEventListener("change", tiltFrame);
     tiltFrame();
   }
 })();

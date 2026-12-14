@@ -126,6 +126,10 @@
 
   /* ---------- Helpers ---------- */
 
+  // Views are built as HTML strings: anything a visitor types must be escaped before it goes in one.
+  const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
+
   const findPattern = (id) => patternGroups.find((group) => group.id === Number(id));
   const findTestCase = (id) => testCases.find((testCase) => testCase.id === Number(id));
   const findRun = (id) => testRuns.find((run) => run.id === Number(id));
@@ -437,8 +441,11 @@
 
   function saveTestCase(patternId) {
     const group = findPattern(patternId);
-    const name = (app.querySelector("#qgd-name") || {}).value || group.name;
-    const engine = (app.querySelector("#qgd-engine") || {}).value || engines[0];
+    // The name is typed by the visitor and shown through innerHTML afterwards: stored escaped.
+    const typedName = ((app.querySelector("#qgd-name") || {}).value || "").trim();
+    const name = typedName ? escapeHtml(typedName.slice(0, 120)) : group.name;
+    const chosenEngine = (app.querySelector("#qgd-engine") || {}).value;
+    const engine = engines.includes(chosenEngine) ? chosenEngine : engines[0];
     const testCase = { id: 100 + testCases.length + 1, name: name, patternId: group.id, engine: engine, lastRun: null };
     testCases.push(testCase);
     group.testCases += 1;
@@ -681,7 +688,7 @@
   }
   if (!reduceMotion) setInterval(ambientTick, ambientEvery);
 
-  /* ---------- Entrance: the app rises into place, then its parts appear in turn ---------- */
+  /* ---------- Entrance: the app fades in, then its parts appear in turn ---------- */
 
   // The app comes in once the headline has faded in (Elementor fadeInUp), like Linear's hero.
   const entranceDelay = 500;
@@ -708,6 +715,6 @@
     new IntersectionObserver((entries) => {
       demoOnScreen = entries.some((entry) => entry.isIntersecting);
       if (demoOnScreen && !entered) { entered = true; playEntrance(); }
-    }, { threshold: 0.2 }).observe(demoRoot.querySelector(".qgd-frame"));
+    }, { threshold: 0 }).observe(demoRoot.querySelector(".qgd-frame")); // 0: on phones only the top edge shows on the first screen
   }
 })();

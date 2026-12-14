@@ -4,13 +4,23 @@
  * code and calls no Q-Guard server.
  */
 
-/* Hero: centered single column, product below the headline. */
+/* Hero: one left-aligned column whose left edge lines up with the demo frame below (feedback 14/12). */
 .elementor-element-3163985 .elementor-element-9b6dbc0 { display: none; }
 .elementor-element-3163985 .elementor-element-7c3b56a { width: 100% !important; }
-.elementor-element-3163985 .elementor-element-7c3b56a > .elementor-element-populated { padding: 10px 20px 0 !important; justify-content: center; text-align: center; }
-.elementor-element-3163985 .elementor-element-a999b1a { max-width: 900px; width: 100%; margin: 0 auto; }
-.elementor-element-3163985 .elementor-element-72df71c { max-width: 820px; margin: 0 auto; }
-.elementor-element-3163985 .qg-hero-buttons { justify-content: center; }
+.elementor-element-3163985 .elementor-element-7c3b56a > .elementor-element-populated { padding: 10px 0 0 !important; justify-content: center; text-align: left; }
+.elementor-element-3163985 :is(.elementor-element-a999b1a, .elementor-element-72df71c, .elementor-element-5f16e98) {
+  width: min(1140px, calc(100% - 2 * var(--qg-gutter, 30px))) !important; max-width: none !important; margin: 0 auto !important; --container-widget-width: 100%; }
+/* Elementor gave the title, and only the title, 60px of side padding: it started further right than the lead. */
+.elementor-element-3163985 .elementor-element-a999b1a > .elementor-widget-container { padding: 0 0 20px !important; }
+.elementor-element-3163985 :is(.elementor-element-72df71c, .elementor-element-5f16e98) > .elementor-widget-container { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; }
+.elementor-element-3163985 .elementor-element-a999b1a h1 { max-width: 15ch; text-wrap: balance; }
+.elementor-element-3163985 .elementor-element-72df71c p { max-width: 640px; text-wrap: pretty; }
+.elementor-element-3163985 .qg-hero-buttons { justify-content: flex-start; }
+@media (max-width: 767px) {
+  .elementor-element-3163985 .elementor-element-a999b1a h1 { font-size: clamp(34px, 9vw, 40px) !important; line-height: 1.12 !important; }
+  .elementor-element-3163985 .elementor-element-72df71c p { font-size: 17px !important; line-height: 1.5 !important; }
+  .elementor-element-3163985 { padding-top: 96px !important; }
+}
 /* The hero was a full-height, vertically centred block: with the demo it is taller than the screen, so it must grow from the top. */
 .elementor-element-3163985 { height: auto !important; min-height: 0 !important; padding-top: 150px !important; padding-bottom: 170px !important; }
 .elementor-element-3163985 > .elementor-container { height: auto !important; min-height: 0 !important; align-items: flex-start !important; }
@@ -22,7 +32,7 @@
 /* ---------- Frame ---------- */
 .qgd { --qgd-accent: #4A3BEB; --qgd-ink: #16133a; --qgd-muted: #6b6a80; --qgd-line: #e6e6ef; --qgd-bg: #f5f5f9;
   --qgd-pass: #1f8f5f; --qgd-pass-bg: #e3f5ec; --qgd-fail: #c62f3a; --qgd-fail-bg: #fde8ea;
-  width: 100%; min-width: 0; flex: 0 0 100%; max-width: 1200px; margin: 40px auto 0; text-align: left; position: relative; }
+  width: min(1140px, calc(100% - 2 * var(--qg-gutter, 30px))); min-width: 0; flex: 0 0 auto; max-width: none; margin: 40px auto 0; text-align: left; position: relative; }
 .qgd-frame { position: relative; border-radius: 14px; overflow: hidden; background: var(--qgd-bg);
   box-shadow: 0 40px 120px -20px rgba(10, 6, 60, .65), 0 0 0 1px rgba(255,255,255,.2); }
 .qgd-bar { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; background: #ececf3; border-bottom: 1px solid #dcdce6; }
@@ -31,7 +41,7 @@
 .qgd-stage { position: relative; overflow: hidden; aspect-ratio: 1280 / 640; }
 /* Once the script has sized the app (see fit()), the stage takes its height from it. */
 .qgd-stage[style] { aspect-ratio: auto; }
-.qgd-hint { margin: 14px 0 0; font: 400 13px/1.4 Roboto, system-ui, sans-serif; color: rgba(255,255,255,.75); text-align: center; }
+.qgd-hint { margin: 14px 0 0; font: 400 14px/1.4 Roboto, system-ui, sans-serif; color: rgba(255,255,255,.8); text-align: center; }
 
 /* ---------- App (fixed 1280 x 720 canvas, scaled to the frame) ---------- */
 .qgd-app { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; transform-origin: 0 0;
@@ -147,7 +157,7 @@
 @media (max-width: 767px) {
   .qgd { margin-top: 28px; }
   /* Small phones: the demo uses 8px more on each side, so five tabs keep their full labels. */
-  .qgd { width: calc(100% + 24px); max-width: none; flex-basis: calc(100% + 24px); margin-left: -12px; margin-right: -12px; }
+  .qgd { max-width: none; }
   .qgd-bar span { padding: 6px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {

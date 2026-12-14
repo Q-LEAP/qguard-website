@@ -45,7 +45,8 @@
   .qg-roles-panel a { color: #fff !important; padding: 8px 15px; }
   .qg-roles-panel b { color: #fff; font-weight: 400; font-size: 15px; }
   .qg-roles-panel small { display: none; }
-  .qg-role-icon { width: 26px; height: 26px; background: rgba(255,255,255,.12); color: #fff; }
+  /* Menu icons only: unscoped, this turned every card icon white on white on phones. */
+  .qg-roles-panel .qg-role-icon { width: 26px; height: 26px; background: rgba(255,255,255,.12); color: #fff; }
 }
 
 /* ---------- Output frameworks strip ---------- */
@@ -198,3 +199,130 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
   display: grid; place-items: center; }
 .elementor-element.elementor-widget-image-carousel .swiper.elementor-image-carousel-wrapper .elementor-swiper-button-prev { left: calc(50% - 52px); right: auto; }
 .elementor-element.elementor-widget-image-carousel .swiper.elementor-image-carousel-wrapper .elementor-swiper-button-next { right: calc(50% - 52px); left: auto; }
+
+/* ---------- Feedback 14/12 (2): "Who it's for" on phones ---------- */
+/* Two Elementor gutters (30px each) plus 30/50px column padding left a 170px text column at 390px (and
+   a 234px one at 768px): one column, picker first, screenshot last. */
+@media (max-width: 900px) {
+  #for-you > .elementor-container > .elementor-column > .elementor-widget-wrap { padding: 24px 20px !important; }
+  #for-you .elementor-inner-section > .elementor-container { margin: 0 !important; width: 100% !important; flex-direction: column; gap: 22px; }
+  #for-you .elementor-inner-section .elementor-column { width: 100% !important; }
+  #for-you .elementor-inner-section .elementor-widget-wrap { padding: 0 !important; }
+  #for-you .elementor-inner-section .elementor-column:first-child { order: 2; }
+  #for-you .elementor-widget > .elementor-widget-container { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; }
+  #for-you .qg-roles-pick { width: 100%; gap: 8px; }
+  #for-you .qg-roles-pick button { min-height: 40px; font-size: 14px; padding: 8px 13px; }
+  #for-you .qg-role-panel h3.elementor-heading-title { font-size: 26px !important; line-height: 1.2 !important; margin-bottom: 10px; }
+  #for-you .qg-role-panel p.elementor-heading-title { font-size: 16px !important; line-height: 1.55 !important; }
+  #for-you .qg-role-visual img { width: 100%; height: auto; }
+}
+
+/* ---------- Feedback 14/12 (2): proof figures read at a glance ---------- */
+/* Each figure is shown next to what it is compared with, as a bar: same facts as the text, nothing new. */
+.qg-trust-card .qg-stat { font-size: clamp(46px, 5vw, 60px); line-height: 1; letter-spacing: -.01em; }
+.qg-trust-card .qg-stat + h3 { margin: 10px 0 14px; }
+.qg-bars { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.qg-bars li { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 10px; margin: 0;
+  font: 700 13px/1.2 Lato, sans-serif; color: var(--qg-navy); }
+.qg-bars li > span:last-child { font-weight: 400; color: var(--qg-text); min-width: 52px; text-align: right; }
+.qg-bar { position: relative; height: 10px; border-radius: 5px; background: #efeef6; overflow: hidden; }
+.qg-bar i { position: absolute; inset: 0 auto 0 0; width: var(--to); border-radius: 5px; background: var(--qg-violet); }
+.qg-bar.is-other i { background: #b9b7cc; }
+/* An estimate given as a range: the solid part is the low end, the light part runs to the high end. */
+.qg-bar.is-range i { background: linear-gradient(90deg, #b9b7cc var(--from), #dddbe9 var(--from)); }
+.qg-trust-card p.qg-source { margin-top: 12px; font-size: 12px; line-height: 1.4; color: #8a89a0; }
+@media (min-width: 768px) and (max-width: 1024px) {
+  .qg-trust.is-white .qg-trust-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .qg-trust.is-white .qg-trust-card { padding: 22px 18px; }
+  .qg-bars li { grid-template-columns: 1fr auto; }
+  .qg-bars li > .qg-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 767px) { .qg-trust-card .qg-stat { font-size: 48px; } }
+
+/* ---------- Made in Luxembourg label ---------- */
+/* The official mark is low-resolution (156px / 98px): shown at most at 64px, never recoloured. */
+/* Cropped to the mark (no recolouring): 104px drawn at 60px stays sharp enough on retina screens. */
+.qg-trust-card .qg-label-lux { display: block; width: 60px; height: auto; }
+.qg-trust-card .qg-label-lux + h3 { margin-top: 14px; }
+.footer .qg-label-lux { display: block; width: 46px; height: auto; margin: 6px 0 18px; opacity: .85; }
+
+/* ---------- One grid for the whole site (feedback 14/12: "tout aligné proprement") ---------- */
+/* The header's content edge (Bootstrap container + 15px) is the reference: 1140px wide, centred,
+   30px from the screen edge below 1200px, 20px on phones. Every section lines up on it. */
+:root { --qg-gutter: 30px; }
+@media (max-width: 767px) { :root { --qg-gutter: 20px; } }
+.qg-grid-width, .qg-trust-inner { width: min(1140px, calc(100% - 2 * var(--qg-gutter))); max-width: none; margin-inline: auto; }
+/* Header: same edge on phones (the container's 15px plus the row's 15px made it 30px). */
+@media (max-width: 767px) {
+  header .container, .footer > .container { padding-left: 5px; padding-right: 5px; }
+}
+/* The logo file has a transparent margin (64 of 1088px): its letters, not the file, start on the edge. */
+#logo img { margin-left: calc(-64 / 1088 * 100%); }
+/* Elementor boxed sections: the container is 20px wider than the grid, so the 10px column padding
+   puts the text on it. */
+.elementor-section.elementor-section-boxed > .elementor-container { width: 100%; max-width: calc(min(1140px, 100% - 2 * var(--qg-gutter)) + 20px) !important;
+  margin-left: auto !important; margin-right: auto !important; }
+.qg-trust { padding-left: 0; padding-right: 0; }
+/* Hero: title, lead, buttons and demo frame all on the grid. */
+.elementor-element-3163985 > .elementor-container { max-width: none !important; width: 100%; }
+.elementor-element-3163985 .elementor-element-7c3b56a > .elementor-element-populated { padding: 10px 0 0 !important; }
+.elementor-element-3163985 :is(.elementor-element-a999b1a, .elementor-element-72df71c, .elementor-element-5f16e98) { width: min(1140px, calc(100% - 2 * var(--qg-gutter))) !important; max-width: none !important; }
+.elementor-element-3163985 .qgd { width: min(1140px, calc(100% - 2 * var(--qg-gutter))); max-width: none; flex: 0 0 auto; }
+/* "Who it's for" card: its edges on the grid. */
+#for-you > .elementor-container { width: min(1140px, calc(100% - 2 * var(--qg-gutter))) !important; max-width: none !important; margin-left: auto !important; margin-right: auto !important; }
+#for-you > .elementor-container > .elementor-column > .elementor-widget-wrap { margin: 0 !important; }
+/* Feature cards: Elementor's column margins (20px, 5px or 10px depending on the screen) pushed the cards
+   off the grid. 10px everywhere: cards on the grid, 20px between them. */
+:is(.elementor-element-d5fb4af, .elementor-element-6bf96d8) > .elementor-container > .elementor-column > .elementor-element-populated {
+  margin-left: 10px !important; margin-right: 10px !important; }
+/* "Why Q-Guard": 30px column padding plus a 5px widget margin. */
+.elementor-element-dd70cfc > .elementor-container > .elementor-column > .elementor-element-populated { padding-left: 10px !important; }
+.elementor-element-dd70cfc .elementor-widget > .elementor-widget-container { margin-left: 0 !important; }
+/* Page titles (icon-box heading) carried a 5px margin. */
+.th-header-wrap .elementor-icon-box-title { margin-left: 0 !important; margin-right: 0 !important; }
+/* Wider column gaps (20 or 30px) moved the first text off the grid: outer edges back to 10px. */
+:is(.elementor-column-gap-wide, .elementor-column-gap-wider) > .elementor-column:first-child > .elementor-element-populated { padding-left: 10px !important; }
+:is(.elementor-column-gap-wide, .elementor-column-gap-wider) > .elementor-column:last-child > .elementor-element-populated { padding-right: 10px !important; }
+@media (max-width: 767px) {
+  :is(.elementor-column-gap-wide, .elementor-column-gap-wider) > .elementor-column > .elementor-element-populated { padding-left: 10px !important; padding-right: 10px !important; }
+}
+
+/* ---------- Mobile readability pass (iPhone 16/17 and Pro Max, 14/12) ---------- */
+@media (max-width: 767px) {
+  /* Menu button: 44px touch target, white bars (grey at 2.1:1 on the dark header before). */
+  .navbar .navbar-toggle { min-width: 44px; min-height: 44px; padding: 13px 11px; margin-right: 0; }
+  .navbar .navbar-toggle .icon-bar { background-color: #fff !important; }
+  .navbar .navbar-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* Nothing under 14px on phones (labels and captions were 12-13px). */
+  .qgd-hint { font-size: 14px; color: rgba(255,255,255,.85); }
+  .qg-stack p, .qg-security__toc-label, .qg-security .qg-flow__zone-label { font-size: 14px; }
+  .qg-mask dd { font-size: 14px; }
+  .qg-mask dd.is-masked { color: #17734f; }
+  .qg-mask small { font-size: 14px; }
+  .qg-security dt { font-size: 14px; }
+  /* The back-to-top square covered text and sat under the thumb on every screen; phones scroll to
+     the top natively (tap on the status bar). */
+  #scrollUp { display: none !important; }
+  /* "Why Q-Guard": the 5px widget margin also shifted the title and text off the eyebrow on phones. */
+  .elementor-element-dd70cfc .elementor-widget > .elementor-widget-container { margin-right: 0 !important; }
+  .elementor-element-dd70cfc .elementor-icon-list-item { align-items: flex-start; }
+}
+/* Security table: on phones each row becomes a card (the 640px table was cut mid-word, with no hint
+   that it scrolled sideways). Cells carry their column name in data-label. */
+@media (max-width: 600px) {
+  .qg-table-wrap { overflow: visible; border: 0; background: none !important; }
+  .qg-table { min-width: 0; display: block; }
+  .qg-table caption { display: block; text-align: left; }
+  .qg-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .qg-table tbody { display: grid; gap: 12px; }
+  .qg-table tr { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--qg-line, #e6e6ef); border-radius: 10px; background: #fff; }
+  .qg-table th[scope="row"], .qg-table td { display: block; padding: 0 !important; border: 0 !important; text-align: left; }
+  .qg-table tbody th[scope="row"] { position: static; width: auto; box-shadow: none; background: none; font-weight: 700; margin-bottom: 4px; }
+  /* The highlighted row keeps its tint and teal edge, now on the whole card. */
+  .qg-table tbody tr.qg-table__row--key { background: var(--qg-teal-tint); box-shadow: inset 3px 0 0 var(--qg-teal); }
+  .qg-table tbody tr.qg-table__row--key > * { background: none; }
+  .qg-table td::before { content: attr(data-label) " · "; font-weight: 700; color: var(--qg-muted, #6b6a80); }
+  /* Contact and support links: comfortable touch height. */
+  .elementor-icon-list-items .elementor-icon-list-item > a,
+  .elementor-icon-box-title > a, .elementor-widget-button .elementor-button-link { display: inline-flex; align-items: center; min-height: 44px; }
+}

@@ -1,0 +1,5 @@
+# Report a security issue on q-guard.app or in Q-Guard: we answer every report.
+Contact: mailto:contact@q-leap.eu
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://q-guard.app/.well-known/security.txt

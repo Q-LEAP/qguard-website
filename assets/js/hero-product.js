@@ -312,23 +312,29 @@
     }
   };
 
+  const chartDays = ["3 Dec", "4 Dec", "5 Dec", "6 Dec", "7 Dec", "8 Dec", "9 Dec"];
+  const chartSeries = [
+    ["Action Types", kpiColors.actions, [341, 346, 347, 347, 350, 351, 352]],
+    ["Test Runs", kpiColors.runs, [355, 368, 369, 368, 380, 385, 387]],
+    ["Test Cases", kpiColors.tests, [92, 98, 98, 98, 98, 98, 98]],
+    ["Main Patterns", kpiColors.patterns, [12, 27, 27, 27, 32, 33, 33]]
+  ];
+  const chartX = (index) => 30 + index * 95;
+  const chartY = (value) => 170 - value * 0.4;
+
   function chart() {
-    const days = ["3 Dec", "4 Dec", "5 Dec", "6 Dec", "7 Dec", "8 Dec", "9 Dec"];
-    const series = [
-      [kpiColors.actions, [341, 346, 347, 347, 350, 351, 352]],
-      [kpiColors.runs, [355, 368, 369, 368, 380, 385, 387]],
-      [kpiColors.tests, [92, 98, 98, 98, 98, 98, 98]],
-      [kpiColors.patterns, [12, 27, 27, 27, 32, 33, 33]]
-    ];
-    const x = (index) => 30 + index * 95;
-    const y = (value) => 170 - value * 0.4;
+    const days = chartDays;
+    const series = chartSeries.map((serie) => [serie[1], serie[2]]);
+    const x = chartX;
+    const y = chartY;
     const grid = [0, 100, 200, 300, 400].map((value) => "<line x1=\"30\" x2=\"600\" y1=\"" + y(value) + "\" y2=\"" + y(value) + "\"/><text x=\"0\" y=\"" + (y(value) + 3) + "\">" + value + "</text>").join("");
-    const lines = series.map((serie) => "<path stroke=\"" + serie[0] + "\" d=\"M" + serie[1].map((value, index) => x(index) + " " + y(value)).join(" L") + "\"/>").join("");
+    const lines = series.map((serie) => "<path pathLength=\"1\" stroke=\"" + serie[0] + "\" d=\"M" + serie[1].map((value, index) => x(index) + " " + y(value)).join(" L") + "\"/>").join("");
+    const hover = "<line class=\"qgd-guide\" x1=\"0\" x2=\"0\" y1=\"" + y(400) + "\" y2=\"" + y(0) + "\"/>" + series.map((serie) => "<circle class=\"qgd-dot\" r=\"4\" fill=\"" + serie[0] + "\"/>").join("");
     // The last date is right-aligned on the chart edge so a longer label ("9 déc.") is not cut off.
     const labels = days.map((day, index) => index === days.length - 1
       ? "<text x=\"610\" y=\"186\" text-anchor=\"end\">" + formatDate(day) + "</text>"
       : "<text x=\"" + (x(index) - 12) + "\" y=\"186\">" + formatDate(day) + "</text>").join("");
-    return "<svg class=\"qgd-chart\" viewBox=\"0 0 610 190\" role=\"img\" aria-label=\"" + tr("Sample chart of action types, patterns, test cases and test runs over 7 days") + "\">" + grid + lines + labels + "</svg>";
+    return "<div class=\"qgd-chart-wrap\"><svg class=\"qgd-chart\" viewBox=\"0 0 610 190\" role=\"img\" aria-label=\"" + tr("Sample chart of action types, patterns, test cases and test runs over 7 days") + "\">" + grid + lines + hover + labels + "</svg><div class=\"qgd-tip\" aria-hidden=\"true\"></div></div>";
   }
 
   function sessionRow(session) {
@@ -391,7 +397,6 @@
       const start = shownCounters[key] === undefined ? target : shownCounters[key];
       shownCounters[key] = target;
       if (start === target || reduceMotion) return;
-      card.classList.add("is-bumped");
       const startTime = performance.now();
       const tick = (now) => {
         const progress = Math.min((now - startTime) / 700, 1);
@@ -482,6 +487,39 @@
     if (target.dataset.action === "save") saveTestCase(target.dataset.pattern);
     else if (target.dataset.action === "run") runTestCase(target.dataset.testCase);
     else go(target.dataset.go);
+  });
+
+  // Chart hover: a guide line, a dot on each series and the day's values, like a real dashboard.
+  main.addEventListener("pointermove", (event) => {
+    const wrap = event.target.closest(".qgd-chart-wrap");
+    if (!wrap) return;
+    const svg = wrap.querySelector("svg");
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const index = Math.max(0, Math.min(chartDays.length - 1, Math.round((point.x - chartX(0)) / (chartX(1) - chartX(0)))));
+    if (wrap.dataset.index === String(index)) return;
+    wrap.dataset.index = index;
+    const guideX = chartX(index);
+    const guide = svg.querySelector(".qgd-guide");
+    guide.setAttribute("x1", guideX);
+    guide.setAttribute("x2", guideX);
+    svg.querySelectorAll(".qgd-dot").forEach((dot, serieIndex) => {
+      dot.setAttribute("cx", guideX);
+      dot.setAttribute("cy", chartY(chartSeries[serieIndex][2][index]));
+    });
+    const tip = wrap.querySelector(".qgd-tip");
+    tip.innerHTML = "<b>" + formatDate(chartDays[index]) + "</b>" + chartSeries.map((serie) =>
+      "<span><i style=\"background:" + serie[1] + "\"></i>" + tr(serie[0]) + "<strong>" + serie[2][index] + "</strong></span>").join("");
+    // Place the card beside the guide, on the side with room, in the wrapper's own (unscaled) pixels.
+    const scale = wrap.offsetWidth / 610;
+    const left = guideX * scale;
+    tip.style.transform = "translate(" + Math.round(index > 3 ? left - tip.offsetWidth - 12 : left + 12) + "px, 0)";
+    wrap.classList.add("is-hover");
+  });
+  main.addEventListener("pointerout", (event) => {
+    const wrap = event.target.closest(".qgd-chart-wrap");
+    if (wrap && !wrap.contains(event.relatedTarget)) { wrap.classList.remove("is-hover"); delete wrap.dataset.index; }
   });
 
   /* ---------- Responsive canvas ----------
@@ -614,6 +652,9 @@
       // Once the frame is flat, further scrolling must not restyle it on every frame.
       if (tilt === shownTilt) return;
       shownTilt = tilt;
+      const flat = progress === 1;
+      frame.classList.toggle("is-flat", flat);
+      frame.classList.toggle("is-tilting", !flat);
       frame.style.setProperty("--qgd-tilt", tilt + "deg");
       frame.style.setProperty("--qgd-scale", (0.95 + 0.05 * progress).toFixed(3));
     };

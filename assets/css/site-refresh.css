@@ -183,3 +183,18 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .qg-stat + h3 { margin-top: 6px; }
 .qg-trust-card > h3:first-child { margin-top: 0; }
 .qg-trust-note { max-width: 760px; margin: 24px 0 0; font: 400 16px/1.6 Lato, sans-serif; color: var(--qg-text); }
+
+/* ---------- Feedback 14/12: rounded screenshots everywhere, carousel arrows off the images ---------- */
+/* Elementor's own ".elementor img { border-radius: 0 }" beat .qg-shot: the "Who it's for" shot and the
+   carousel slides came out square while every other picture on the site is rounded. */
+.elementor img.qg-shot { border-radius: 12px; }
+.qg-lightbox__image { border-radius: 12px; }
+/* The site's back-to-top button sat above the lightbox and scrolled the page behind it. */
+.qg-lightbox-open #scrollUp { display: none !important; }
+/* The arrows were drawn over the screenshots and hid their edges. They live inside the carousel's
+   clipping box, so they can't go in the side gutters: they sit under the slides, side by side. */
+.elementor-widget-image-carousel .elementor-image-carousel-wrapper.swiper { padding-bottom: 60px; box-sizing: border-box; }
+.elementor-element.elementor-widget-image-carousel .swiper.elementor-image-carousel-wrapper .elementor-swiper-button { top: auto; bottom: 6px; width: 40px; height: 40px; margin: 0; transform: none;
+  display: grid; place-items: center; }
+.elementor-element.elementor-widget-image-carousel .swiper.elementor-image-carousel-wrapper .elementor-swiper-button-prev { left: calc(50% - 52px); right: auto; }
+.elementor-element.elementor-widget-image-carousel .swiper.elementor-image-carousel-wrapper .elementor-swiper-button-next { right: calc(50% - 52px); left: auto; }

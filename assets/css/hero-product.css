@@ -154,6 +154,8 @@
 
 @media (max-width: 767px) {
   .qgd { margin-top: 28px; }
+  /* Small phones: the demo uses 8px more on each side, so five tabs keep their full labels. */
+  .qgd { width: calc(100% + 24px); max-width: none; flex-basis: calc(100% + 24px); margin-left: -12px; margin-right: -12px; }
   .qgd-frame { transform: none; }
   .qgd-bar span { padding: 6px 20px; }
 }
@@ -230,32 +232,77 @@
 .qgd-table tr.is-new td { animation: qgd-row-in .9s cubic-bezier(.16,1,.3,1); }
 @keyframes qgd-row-in { from { opacity: 0; background: #efedff; } 40% { opacity: 1; background: #efedff; } to { background: transparent; } }
 
-/* ---------- Responsive app layouts (classes set by fit() from the canvas width) ---------- */
-/* Tablet: icon-only sidebar, cards stacked. */
-.qgd-app.is-tablet { grid-template-columns: 64px 1fr; }
-.qgd-app.is-tablet .qgd-side { padding: 14px 10px; }
-.qgd-app.is-tablet .qgd-side-app { justify-content: center; padding: 8px 0 14px; font-size: 0; }
-.qgd-app.is-tablet .qgd-nav { justify-content: center; padding: 11px 0; font-size: 0; }
-.qgd-app.is-tablet .qgd-nav svg { width: 19px; height: 19px; }
-.qgd-app.is-tablet .qgd-cols-2, .qgd-app.is-tablet .qgd-cols-3 { grid-template-columns: 1fr; }
-.qgd-app.is-tablet .qgd-table th:nth-child(n+5), .qgd-app.is-tablet .qgd-table td:nth-child(n+5) { display: none; }
+/* ---------- Responsive app layouts (classes set by fit() from the frame width) ----------
+ * Wide frames (>= 1024px): the desktop canvas, scaled. Narrower frames: is-flow, real size, the height of the content.
+ * Tablet (< 1000px): labelled sidebar, cards stacked. Phone (< 640px): five tabs at the top, larger text and targets. */
+.qgd-nav-short { display: none; }
+.qgd-phone-only { display: none !important; }
+.qgd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Phone: the sidebar becomes a scrollable tab bar under the header, like the app on a small screen. */
-.qgd-app.is-phone { grid-template-columns: 1fr; grid-template-rows: 52px 50px 1fr; }
-.qgd-app.is-phone .qgd-top { padding: 0 16px; }
-.qgd-app.is-phone .qgd-appsel { min-width: 0; }
-.qgd-app.is-phone .qgd-side { flex-direction: row; align-items: center; gap: 4px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
-.qgd-app.is-phone .qgd-side::-webkit-scrollbar { display: none; }
-.qgd-app.is-phone .qgd-side-app { display: none; }
-.qgd-app.is-phone .qgd-nav { flex: none; width: auto; padding: 8px 12px; gap: 7px; font-size: 13px; white-space: nowrap; }
-.qgd-app.is-phone .qgd-nav svg { width: 15px; height: 15px; }
-.qgd-app.is-phone .qgd-main { padding: 16px; }
-.qgd-app.is-phone .qgd-head { flex-wrap: wrap; }
-.qgd-app.is-phone .qgd-kpis { grid-template-columns: repeat(2, 1fr); }
-.qgd-app.is-phone .qgd-table th:nth-child(n+4), .qgd-app.is-phone .qgd-table td:nth-child(n+4) { display: none; }
-.qgd-app.is-phone .qgd-seq li { grid-template-columns: 30px 1fr auto; }
+.qgd-app.is-flow { position: relative; width: 100%; height: auto; grid-template-rows: 52px auto; font-size: 14px; }
+.qgd-app.is-flow .qgd-main { overflow: visible; }
+/* Rows that arrive on their own stay on one line, so a new row never changes the height of the demo. */
+.qgd-app.is-flow .qgd-table[data-live] td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qgd-stage[style*="auto"] { aspect-ratio: auto; }
+
+.qgd-app.is-tablet { grid-template-columns: 172px minmax(0, 1fr); }
+.qgd-app.is-tablet .qgd-nav { padding: 11px 12px; min-height: 44px; }
+.qgd-app.is-tablet .qgd-kpis { grid-template-columns: repeat(2, 1fr); }
+.qgd-app.is-tablet .qgd-cols-2, .qgd-app.is-tablet .qgd-cols-3 { grid-template-columns: minmax(0, 1fr); }
+.qgd-app.is-tablet .qgd-table th:nth-child(n+5), .qgd-app.is-tablet .qgd-table td:nth-child(n+5) { display: none; }
+.qgd-app.is-tablet .qgd-table tr[data-go] td { padding-top: 12px; padding-bottom: 12px; }
+
+/* Phone: the app's own header, then five fixed tabs (icon + short label), then the view. Nothing scrolls sideways. */
+.qgd-app.is-phone { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52px auto auto; font-size: 14px; }
+.qgd-app.is-phone .qgd-top { padding: 0 14px; }
+.qgd-app.is-phone .qgd-logo { font-size: 17px; }
+.qgd-app.is-phone .qgd-appsel { min-width: 0; padding-right: 10px; }
+/* Five columns on any phone; if the text is zoomed far enough that they cannot fit, the tabs wrap onto a second row. */
+.qgd-app.is-phone .qgd-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 0; padding: 6px 4px; }
+.qgd-app.is-phone .qgd-side-app, .qgd-app.is-phone .qgd-nav[data-nav="page-objects"], .qgd-app.is-phone .qgd-nav[data-nav="action-types"] { display: none; }
+.qgd-app.is-phone .qgd-nav { flex-direction: column; justify-content: center; gap: 4px; min-height: 54px; padding: 6px 0; text-align: center; border-radius: 10px; }
+.qgd-app.is-phone .qgd-nav svg { width: 20px; height: 20px; }
+/* The full name stays for screen readers; the short label is what fits under the icon. */
+.qgd-app.is-phone .qgd-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.qgd-app.is-phone .qgd-nav-short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
+.qgd-app.is-phone .qgd-main { padding: 16px 14px 18px; }
+.qgd-app.is-phone .qgd-head { flex-wrap: wrap; gap: 10px; }
+.qgd-app.is-phone .qgd-head .qgd-h3 { font-size: 20px; }
+.qgd-app.is-phone .qgd-btn, .qgd-app.is-phone .qgd-back { min-height: 44px; }
+.qgd-app.is-phone .qgd-back { padding: 0 4px; }
+.qgd-app.is-phone .qgd-kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+.qgd-app.is-phone .qgd-kpi { padding: 14px; }
+.qgd-app.is-phone .qgd-kpi span { font-size: 13px; }
+.qgd-app.is-phone .qgd-kpi b { font-size: 28px; }
+.qgd-app.is-phone .qgd-grid { gap: 10px; }
+.qgd-app.is-phone .qgd-card { padding: 16px; }
+.qgd-app.is-phone .qgd-card.is-table { padding: 0; }
+.qgd-app.is-phone .qgd-card .qgd-h4 { flex-wrap: wrap; gap: 4px 10px; }
+.qgd-app.is-phone .qgd-cov { gap: 0 10px; }
+.qgd-app.is-phone .qgd-cov button { min-height: 44px; }
+.qgd-app.is-phone .qgd-table th:nth-child(n+3), .qgd-app.is-phone .qgd-table td:nth-child(n+3) { display: none; }
+.qgd-app.is-phone .qgd-table td, .qgd-app.is-phone .qgd-table th { padding: 12px 14px; }
+.qgd-app.is-phone .qgd-seq li { grid-template-columns: 30px minmax(0, 1fr) auto; }
 .qgd-app.is-phone .qgd-seq li em { display: none; }
-.qgd-app.is-phone .qgd-dl { grid-template-columns: 110px 1fr; }
+.qgd-app.is-phone .qgd-timeline li { grid-template-columns: 30px minmax(0, 1fr) auto; }
+.qgd-app.is-phone .qgd-timeline code, .qgd-app.is-phone .qgd-table code { overflow-wrap: anywhere; word-break: break-all; font-size: 12px; }
+.qgd-app.is-phone .qgd-table { table-layout: fixed; }
+.qgd-app.is-phone .qgd-table th:first-child, .qgd-app.is-phone .qgd-table td:first-child { width: 55%; }
+.qgd-app.is-phone .qgd-dl { grid-template-columns: 110px minmax(0, 1fr); }
+.qgd-app.is-phone .qgd-chart { height: auto; }
+.qgd-app.is-phone .qgd-chart text { font-size: 13px; }
+.qgd-app.is-phone .qgd-input, .qgd-app.is-phone .qgd-select { min-height: 44px; font-size: 16px; }
+.qgd-app.is-phone .qgd-phone-only { display: revert !important; }
+.qgd-app.is-phone .qgd-more { display: grid !important; }
+.qgd-more button { display: flex; justify-content: space-between; align-items: center; min-height: 44px; border: 0; border-top: 1px solid var(--qgd-line); background: none; padding: 0; text-align: left; color: var(--qgd-ink) !important; }
+.qgd-more button span { color: var(--qgd-muted); font-size: 18px; }
+.qgd-more .qgd-h4 { margin-bottom: 4px !important; }
+
+/* The site's back-to-top button steps aside while the demo is on screen on touch-size layouts. */
+@media (max-width: 1023px) {
+  #scrollUp { transition: opacity .2s ease, visibility .2s; }
+  html.qgd-in-view #scrollUp { opacity: 0 !important; visibility: hidden; }
+}
 
 /* ---------- Chart: lines draw in on entrance, hover shows the day's values ---------- */
 .qgd.is-entering .qgd-chart path { stroke-dasharray: 1; stroke-dashoffset: 1; }

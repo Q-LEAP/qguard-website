@@ -94,7 +94,8 @@
     "Execution sequence": "Séquence d'exécution", "Commands": "Commandes", "Passed": "Réussi", "Failed": "Échoué", "Running": "En cours",
     "Waiting": "En attente", "Browser": "Navigateur", "Environment": "Environnement", "Default": "Par défaut", "Executed at": "Exécuté le",
     "Page Objects": "Page Objects", "Page": "Page", "Elements": "Éléments", "Element": "Élément", "Used in": "Utilisé dans",
-    "Dashboard": "Tableau de bord", "Demo navigation": "Navigation de la démo", "interactive demo": "démo interactive",
+    "Dashboard": "Tableau de bord", "Home": "Accueil", "Patterns": "Parcours", "Tests": "Tests", "Runs": "Exécutions",
+    "Also in Q-Guard": "Aussi dans Q-Guard", "Day": "Jour", "Demo navigation": "Navigation de la démo", "interactive demo": "démo interactive",
     "Q-Guard demo with sample data": "Démo de Q-Guard avec des données fictives", "Test case saved": "Cas de test enregistré",
     "Just now": "À l'instant",
     "Sample chart of action types, patterns, test cases and test runs over 7 days": "Graphique d'exemple : types d'action, parcours, cas de test et exécutions sur 7 jours",
@@ -152,8 +153,8 @@
     return "<div class=\"qgd-thumb\" aria-hidden=\"true\">" + parts.join("") + "</div>";
   }
 
-  function head(title, actions, backTarget) {
-    const back = backTarget ? "<button class=\"qgd-back\" data-go=\"" + backTarget + "\">" + tr("← Back") + "</button>" : "";
+  function head(title, actions, backTarget, phoneOnlyBack) {
+    const back = backTarget ? "<button class=\"qgd-back" + (phoneOnlyBack ? " qgd-phone-only" : "") + "\" data-go=\"" + backTarget + "\">" + tr("← Back") + "</button>" : "";
     return "<div class=\"qgd-head\"><div class=\"qgd-h3\">" + title + "</div><div class=\"qgd-head-actions\">" + back + (actions || "") + "</div></div>";
   }
 
@@ -187,13 +188,15 @@
         "<div class=\"qgd-grid qgd-cols-2\">" +
         "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Application progress") + " <span class=\"qgd-muted\">" + tr("Last 7 days") + "</span></div>" + chart() + "</div>" +
         "<div class=\"qgd-card\"><div class=\"qgd-h4\">" + tr("Pattern group coverage") + " <span class=\"qgd-muted\">" + tr("Recent") + " · " + coveredCount() + " / " + patternGroups.length + " " + tr("covered") + "</span></div><div class=\"qgd-cov\">" + coverage + "</div></div>" +
+        "<div class=\"qgd-card qgd-more qgd-phone-only\"><div class=\"qgd-h4\">" + tr("Also in Q-Guard") + "</div>" +
+        "<button data-go=\"page-objects\">" + tr("Page Objects") + "<span aria-hidden=\"true\">›</span></button><button data-go=\"action-types\">" + tr("Action Types") + "<span aria-hidden=\"true\">›</span></button></div>" +
         "</div>";
     },
 
     sessions() {
       const rows = sessions.map(sessionRow).join("");
       return head(tr("Sessions") + " <span class=\"qgd-count\" data-session-count>" + totals.sessions + "</span>") +
-        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Started at", "Duration", "Platform", "Actions", "Patterns"]) + "<tbody>" + rows + "</tbody></table></div>";
+        "<div class=\"qgd-card is-table\"><table class=\"qgd-table\" data-live>" + tableHead(["Name", "Started at", "Duration", "Platform", "Actions", "Patterns"]) + "<tbody>" + rows + "</tbody></table></div>";
     },
 
     session(sessionId) {
@@ -300,14 +303,14 @@
 
     "page-objects"() {
       const rows = pageObjects.map((item) => "<tr><td class=\"qgd-link\">" + tr(item[0]) + "</td><td><code>" + item[1] + "</code></td><td>" + item[2] + "</td></tr>").join("");
-      return head(tr("Page Objects") + " <span class=\"qgd-count\">" + pageObjects.length + "</span>") +
+      return head(tr("Page Objects") + " <span class=\"qgd-count\">" + pageObjects.length + "</span>", "", "dashboard", true) +
         "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Page", "Elements"]) + "<tbody>" + rows + "</tbody></table></div>";
     },
 
     "action-types"() {
       const rows = [];
       patternGroups.forEach((group) => group.steps.forEach((step) => rows.push("<tr><td class=\"qgd-link\">" + tr(step[0]) + "</td><td><code>" + selectorFor(step[0]) + "</code></td><td>" + tr(group.name) + "</td></tr>")));
-      return head(tr("Action Types") + " <span class=\"qgd-count\">352</span>") +
+      return head(tr("Action Types") + " <span class=\"qgd-count\">352</span>", "", "dashboard", true) +
         "<div class=\"qgd-card is-table\"><table class=\"qgd-table\">" + tableHead(["Name", "Element", "Used in"]) + "<tbody>" + rows.join("") + "</tbody></table></div>";
     }
   };
@@ -319,22 +322,32 @@
     ["Test Cases", kpiColors.tests, [92, 98, 98, 98, 98, 98, 98]],
     ["Main Patterns", kpiColors.patterns, [12, 27, 27, 27, 32, 33, 33]]
   ];
-  const chartX = (index) => 30 + index * 95;
+  // Desktop draws the chart on a 610-unit canvas; phones get a narrower one so labels keep a readable size.
+  const chartWide = { width: 610, left: 30, right: 600, labelEvery: 1 };
+  const chartNarrow = { width: 320, left: 34, right: 312, labelEvery: 2 };
+  let chartGeometry = chartWide;
+  const chartX = (index) => chartGeometry.left + index * (chartGeometry.right - chartGeometry.left) / (chartDays.length - 1);
   const chartY = (value) => 170 - value * 0.4;
 
   function chart() {
+    chartGeometry = app && app.classList.contains("is-phone") ? chartNarrow : chartWide;
     const days = chartDays;
-    const series = chartSeries.map((serie) => [serie[1], serie[2]]);
     const x = chartX;
     const y = chartY;
-    const grid = [0, 100, 200, 300, 400].map((value) => "<line x1=\"30\" x2=\"600\" y1=\"" + y(value) + "\" y2=\"" + y(value) + "\"/><text x=\"0\" y=\"" + (y(value) + 3) + "\">" + value + "</text>").join("");
-    const lines = series.map((serie) => "<path pathLength=\"1\" stroke=\"" + serie[0] + "\" d=\"M" + serie[1].map((value, index) => x(index) + " " + y(value)).join(" L") + "\"/>").join("");
-    const hover = "<line class=\"qgd-guide\" x1=\"0\" x2=\"0\" y1=\"" + y(400) + "\" y2=\"" + y(0) + "\"/>" + series.map((serie) => "<circle class=\"qgd-dot\" r=\"4\" fill=\"" + serie[0] + "\"/>").join("");
+    const right = chartGeometry.right;
+    const grid = [0, 100, 200, 300, 400].map((value) => "<line x1=\"" + chartGeometry.left + "\" x2=\"" + right + "\" y1=\"" + y(value) + "\" y2=\"" + y(value) + "\"/><text x=\"0\" y=\"" + (y(value) + 3) + "\">" + value + "</text>").join("");
+    const lines = chartSeries.map((serie) => "<path pathLength=\"1\" stroke=\"" + serie[1] + "\" d=\"M" + serie[2].map((value, index) => x(index) + " " + y(value)).join(" L") + "\"/>").join("");
+    const hover = "<line class=\"qgd-guide\" x1=\"-20\" x2=\"-20\" y1=\"" + y(400) + "\" y2=\"" + y(0) + "\"/>" + chartSeries.map((serie) => "<circle class=\"qgd-dot\" r=\"4\" cx=\"-20\" cy=\"-20\" fill=\"" + serie[1] + "\"/>").join("");
     // The last date is right-aligned on the chart edge so a longer label ("9 déc.") is not cut off.
-    const labels = days.map((day, index) => index === days.length - 1
-      ? "<text x=\"610\" y=\"186\" text-anchor=\"end\">" + formatDate(day) + "</text>"
-      : "<text x=\"" + (x(index) - 12) + "\" y=\"186\">" + formatDate(day) + "</text>").join("");
-    return "<div class=\"qgd-chart-wrap\"><svg class=\"qgd-chart\" viewBox=\"0 0 610 190\" role=\"img\" aria-label=\"" + tr("Sample chart of action types, patterns, test cases and test runs over 7 days") + "\">" + grid + lines + hover + labels + "</svg><div class=\"qgd-tip\" aria-hidden=\"true\"></div></div>";
+    const labels = days.map((day, index) => {
+      if (index % chartGeometry.labelEvery && index !== days.length - 1) return "";
+      return index === days.length - 1
+        ? "<text x=\"" + chartGeometry.width + "\" y=\"186\" text-anchor=\"end\">" + formatDate(day) + "</text>"
+        : "<text x=\"" + (x(index) - 12) + "\" y=\"186\">" + formatDate(day) + "</text>";
+    }).join("");
+    const table = "<table class=\"qgd-sr\"><caption>" + tr("Application progress") + "</caption><tr><th>" + tr("Day") + "</th>" + chartSeries.map((serie) => "<th>" + tr(serie[0]) + "</th>").join("") + "</tr>" +
+      days.map((day, index) => "<tr><th>" + formatDate(day) + "</th>" + chartSeries.map((serie) => "<td>" + serie[2][index] + "</td>").join("") + "</tr>").join("") + "</table>";
+    return "<div class=\"qgd-chart-wrap\"><svg class=\"qgd-chart\" viewBox=\"0 0 " + chartGeometry.width + " 190\" aria-hidden=\"true\">" + grid + lines + hover + labels + "</svg><div class=\"qgd-tip\" aria-hidden=\"true\"></div>" + table + "</div>";
   }
 
   function sessionRow(session) {
@@ -359,7 +372,7 @@
     "test-cases": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/>",
     runs: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m10 8 6 4-6 4z\"/>"
   };
-  const navItems = [["dashboard", "Dashboard"], ["sessions", "Sessions"], ["page-objects", "Page Objects"], ["action-types", "Action Types"], ["patterns", "Pattern Groups"], ["test-cases", "Test Cases"], ["runs", "Test Runs"]];
+  const navItems = [["dashboard", "Dashboard", "Home"], ["sessions", "Sessions", "Sessions"], ["page-objects", "Page Objects"], ["action-types", "Action Types"], ["patterns", "Pattern Groups", "Patterns"], ["test-cases", "Test Cases", "Tests"], ["runs", "Test Runs", "Runs"]];
   const navSection = { session: "sessions", pattern: "patterns", create: "patterns", "test-case": "test-cases", run: "runs" };
 
   const stage = demoRoot.querySelector(".qgd-stage");
@@ -367,7 +380,7 @@
     "<div class=\"qgd-app\" role=\"region\" aria-roledescription=\"" + tr("interactive demo") + "\" aria-label=\"" + tr("Q-Guard demo with sample data") + "\">" +
     "<div class=\"qgd-top\"><span class=\"qgd-logo\">Q-GUARD</span><span class=\"qgd-appsel\"><b>BA</b>BankApp</span></div>" +
     "<nav class=\"qgd-side\" aria-label=\"" + tr("Demo navigation") + "\"><div class=\"qgd-side-app\"><b>BA</b>BankApp</div>" +
-    navItems.map((item) => "<button class=\"qgd-nav\" data-go=\"" + item[0] + "\" data-nav=\"" + item[0] + "\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + icons[item[0]] + "</svg>" + tr(item[1]) + "</button>").join("") +
+    navItems.map((item) => "<button class=\"qgd-nav\" data-go=\"" + item[0] + "\" data-nav=\"" + item[0] + "\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + icons[item[0]] + "</svg><span class=\"qgd-nav-label\">" + tr(item[1]) + "</span>" + (item[2] ? "<span class=\"qgd-nav-short\" aria-hidden=\"true\">" + tr(item[2]) + "</span>" : "") + "</button>").join("") +
     "</nav><div class=\"qgd-main\"></div></div>";
 
   const app = stage.querySelector(".qgd-app");
@@ -375,7 +388,10 @@
   let currentRoute = "dashboard";
   let runTimer = null;
 
-  function go(route) {
+  // Below the sticky site header: where the top of the demo should sit after a change of view.
+  const headerClearance = 84;
+
+  function go(route, fromVisitor) {
     currentRoute = route;
     const parts = route.split("/");
     const view = views[parts[0]] || views.dashboard;
@@ -385,6 +401,10 @@
     app.querySelectorAll(".qgd-nav").forEach((button) => button.classList.toggle("is-active", button.dataset.nav === section));
     if (parts[0] === "run") requestAnimationFrame(() => paintRun(findRun(parts[1]) || testRuns[0]));
     if (parts[0] === "dashboard") animateCounters();
+    if (fromVisitor && app.classList.contains("is-flow")) {
+      const top = app.getBoundingClientRect().top;
+      if (top < headerClearance) window.scrollTo({ top: window.scrollY + top - headerClearance, behavior: "auto" });
+    }
   }
 
   // KPI numbers that changed since the last visit count up instead of jumping.
@@ -396,7 +416,7 @@
       const target = Number(valueElement.textContent);
       const start = shownCounters[key] === undefined ? target : shownCounters[key];
       shownCounters[key] = target;
-      if (start === target || reduceMotion) return;
+      if (start === target || reduceMotion || app.classList.contains("is-flow")) return;
       const startTime = performance.now();
       const tick = (now) => {
         const progress = Math.min((now - startTime) / 700, 1);
@@ -422,7 +442,7 @@
     const testCase = { id: 100 + testCases.length + 1, name: name, patternId: group.id, engine: engine, lastRun: null };
     testCases.push(testCase);
     group.testCases += 1;
-    go("test-case/" + testCase.id);
+    go("test-case/" + testCase.id, true);
     toast(tr("Test case saved") + " · " + engine);
   }
 
@@ -467,7 +487,7 @@
     const group = findPattern(testCase.patternId);
     const run = { id: 1647 + testRuns.length, testCaseId: testCase.id, status: "running", date: "9 Dec, 14:32", duration: "00:00:0" + group.steps.length, progress: 0 };
     testRuns.push(run);
-    go("run/" + run.id);
+    go("run/" + run.id, true);
     clearInterval(runTimer);
     runTimer = setInterval(() => {
       run.progress += 1;
@@ -486,19 +506,17 @@
     if (!target || !app.contains(target)) return;
     if (target.dataset.action === "save") saveTestCase(target.dataset.pattern);
     else if (target.dataset.action === "run") runTestCase(target.dataset.testCase);
-    else go(target.dataset.go);
+    else go(target.dataset.go, true);
   });
 
-  // Chart hover: a guide line, a dot on each series and the day's values, like a real dashboard.
-  main.addEventListener("pointermove", (event) => {
-    const wrap = event.target.closest(".qgd-chart-wrap");
-    if (!wrap) return;
+  // Chart: a guide line, a dot on each series and the day's values. Mouse: on hover. Touch: on tap, closed by a tap elsewhere.
+  function showChartDay(wrap, clientX) {
     const svg = wrap.querySelector("svg");
     const matrix = svg.getScreenCTM();
     if (!matrix) return;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const point = new DOMPoint(clientX, 0).matrixTransform(matrix.inverse());
     const index = Math.max(0, Math.min(chartDays.length - 1, Math.round((point.x - chartX(0)) / (chartX(1) - chartX(0)))));
-    if (wrap.dataset.index === String(index)) return;
+    if (wrap.dataset.index === String(index) && wrap.classList.contains("is-hover")) return;
     wrap.dataset.index = index;
     const guideX = chartX(index);
     const guide = svg.querySelector(".qgd-guide");
@@ -511,15 +529,45 @@
     const tip = wrap.querySelector(".qgd-tip");
     tip.innerHTML = "<b>" + formatDate(chartDays[index]) + "</b>" + chartSeries.map((serie) =>
       "<span><i style=\"background:" + serie[1] + "\"></i>" + tr(serie[0]) + "<strong>" + serie[2][index] + "</strong></span>").join("");
-    // Place the card beside the guide, on the side with room, in the wrapper's own (unscaled) pixels.
-    const scale = wrap.offsetWidth / 610;
+    // Beside the guide, on the side with room, kept inside the card (wrapper pixels, before any scaling).
+    const scale = wrap.offsetWidth / chartGeometry.width;
     const left = guideX * scale;
-    tip.style.transform = "translate(" + Math.round(index > 3 ? left - tip.offsetWidth - 12 : left + 12) + "px, 0)";
+    const gap = 12;
+    const wanted = index > (chartDays.length - 1) / 2 ? left - tip.offsetWidth - gap : left + gap;
+    tip.style.transform = "translate(" + Math.round(Math.max(0, Math.min(wanted, wrap.offsetWidth - tip.offsetWidth))) + "px, 0)";
     wrap.classList.add("is-hover");
+  }
+  function hideChartDay(wrap) {
+    wrap.classList.remove("is-hover");
+    delete wrap.dataset.index;
+  }
+  main.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const wrap = event.target.closest(".qgd-chart-wrap");
+    if (wrap) showChartDay(wrap, event.clientX);
   });
   main.addEventListener("pointerout", (event) => {
+    if (event.pointerType !== "mouse") return;
     const wrap = event.target.closest(".qgd-chart-wrap");
-    if (wrap && !wrap.contains(event.relatedTarget)) { wrap.classList.remove("is-hover"); delete wrap.dataset.index; }
+    if (wrap && !wrap.contains(event.relatedTarget)) hideChartDay(wrap);
+  });
+  // A tap is a short touch that did not scroll: it must never get in the way of scrolling the page.
+  let touchStart = null;
+  main.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse") return;
+    touchStart = { x: event.clientX, y: event.clientY };
+  });
+  main.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "mouse" || !touchStart) return;
+    const moved = Math.abs(event.clientX - touchStart.x) + Math.abs(event.clientY - touchStart.y);
+    touchStart = null;
+    if (moved > 10) return;
+    const wrap = event.target.closest(".qgd-chart-wrap");
+    main.querySelectorAll(".qgd-chart-wrap.is-hover").forEach((open) => { if (open !== wrap) hideChartDay(open); });
+    if (wrap) showChartDay(wrap, event.clientX);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!main.contains(event.target)) main.querySelectorAll(".qgd-chart-wrap.is-hover").forEach(hideChartDay);
   });
 
   /* ---------- Responsive canvas ----------
@@ -534,16 +582,33 @@
   function fit() {
     const frameWidth = stage.clientWidth;
     if (!frameWidth) return;
+    const wasPhone = app.classList.contains("is-phone");
     const wide = frameWidth / appWidth >= compactScale;
-    const scale = wide ? frameWidth / appWidth : compactScale;
-    const canvasWidth = Math.round(frameWidth / scale);
-    const canvasHeight = canvasWidth < phoneCanvas ? 720 : 640;
-    app.classList.toggle("is-tablet", canvasWidth < tabletCanvas);
-    app.classList.toggle("is-phone", canvasWidth < phoneCanvas);
-    app.style.width = canvasWidth + "px";
-    app.style.height = canvasHeight + "px";
-    app.style.transform = "scale(" + scale + ")";
-    stage.style.height = Math.round(canvasHeight * scale) + "px";
+    app.classList.toggle("is-flow", !wide);
+    if (wide) {
+      // Desktop: the full 1280px layout, scaled down, at a fixed height; long views scroll inside.
+      const scale = frameWidth / appWidth;
+      app.classList.remove("is-tablet", "is-phone");
+      app.style.width = appWidth + "px";
+      app.style.height = "640px";
+      app.style.transform = "scale(" + scale + ")";
+      stage.style.height = Math.round(640 * scale) + "px";
+    } else {
+      // Tablets and phones: real size (no scaling, readable text, full-size touch targets), and the demo
+      // takes the height of its content so a swipe always scrolls the page, never a box inside it.
+      app.classList.toggle("is-tablet", frameWidth < tabletCanvas);
+      app.classList.toggle("is-phone", frameWidth < phoneCanvas);
+      app.style.width = "";
+      app.style.height = "";
+      app.style.transform = "";
+      stage.style.height = "auto";
+    }
+    // The chart is drawn for the layout: crossing the phone breakpoint redraws the chart alone, so the view
+    // and anything typed in it (test case name, framework) are kept, for example when the phone is turned.
+    if (wasPhone !== app.classList.contains("is-phone")) {
+      const chartWrap = main.querySelector(".qgd-chart-wrap");
+      if (chartWrap) chartWrap.outerHTML = chart();
+    }
   }
   new ResizeObserver(fit).observe(stage);
   fit();
@@ -578,7 +643,8 @@
     if (!body) return;
     body.insertAdjacentHTML("afterbegin", html);
     body.firstElementChild.classList.add("is-new");
-    if (body.children.length > 12) body.lastElementChild.remove();
+    const maxRows = app.classList.contains("is-flow") ? body.children.length - 1 : 12;
+    while (body.children.length > maxRows) body.lastElementChild.remove();
   }
 
   function newSession() {
@@ -627,6 +693,13 @@
     go("dashboard"); // the counters count up while the cards appear
     setTimeout(() => demoRoot.classList.add("is-shown"), entranceDelay);
     setTimeout(() => demoRoot.classList.remove("is-pre", "is-entering"), entranceDuration + 400);
+  }
+
+  // On touch layouts the site's back-to-top button would sit on the demo: it steps aside while the demo is on screen.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      document.documentElement.classList.toggle("qgd-in-view", entries.some((entry) => entry.isIntersecting));
+    }).observe(stage);
   }
 
   if (!reduceMotion && "IntersectionObserver" in window) {

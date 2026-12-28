@@ -328,6 +328,11 @@
 /* Top bar and sidebar */
 .qgd-top { border-bottom-color: #D9DBE9; padding: 0 20px; }
 .qgd-logo { font: 700 17px/1 Inter, system-ui, sans-serif; letter-spacing: .14em; color: #1B1846; }
+/* The real Q-Guard logo, tinted to the app's ink: the white PNG is used as a mask so no second file is needed.
+   The text stays in the markup for screen readers. */
+.qgd-logo { display: block; width: 88px; height: 22px; background: #1B1846; color: transparent; font-size: 0;
+  -webkit-mask: url(../images/QGUARD-logo_white.png) no-repeat left center / contain; mask: url(../images/QGUARD-logo_white.png) no-repeat left center / contain; }
+.qgd-app.is-phone .qgd-logo { width: 72px; height: 18px; font-size: 0; }
 .qgd-appsel { height: 32px; padding: 0 10px 0 6px; border-color: #D9DBE9; border-radius: 6px; color: #1B1846; font-weight: 500; min-width: 0; }
 .qgd-appsel b { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border-radius: 4px; background: #1B1846; font-weight: 600; }
 .qgd-side { background: #100B33; padding: 18px 8px; gap: 4px; }

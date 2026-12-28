@@ -508,6 +508,14 @@
     }, reduceMotion ? 50 : stepDuration);
   }
 
+  // First-visit cue: the "test cases" entry is ringed, as the hint above the demo says, until the visitor does anything in it.
+  const cueButton = app.querySelector(".qgd-nav[data-nav=\"test-cases\"]");
+  if (cueButton) {
+    cueButton.classList.add("is-cue");
+    const clearCue = () => { cueButton.classList.remove("is-cue"); ["pointerdown", "keydown"].forEach((type) => app.removeEventListener(type, clearCue)); };
+    ["pointerdown", "keydown"].forEach((type) => app.addEventListener(type, clearCue));
+  }
+
   app.addEventListener("click", (event) => {
     const target = event.target.closest("[data-go], [data-action]");
     if (!target || !app.contains(target)) return;

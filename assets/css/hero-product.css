@@ -204,13 +204,13 @@
 
 .qgd.is-pre::before { opacity: 0; }
 .qgd.is-pre .qgd-frame { opacity: 0; }
-.qgd.is-pre .qgd-hint { opacity: 0; translate: 0 12px; }
+.qgd.is-pre .qgd-hint { opacity: 0; }
 .qgd.is-pre.is-shown::before { opacity: .7; transition: opacity 1.6s ease .2s; }
 .qgd.is-pre.is-shown .qgd-frame { opacity: 1; transition: opacity .9s ease; }
 .qgd.is-pre.is-shown .qgd-hint { opacity: 1; translate: 0 0; transition: opacity .6s ease 1.3s, translate .6s ease 1.3s; }
 
-.qgd.is-entering .qgd-side { opacity: 0; translate: -24px 0; }
-.qgd.is-entering .qgd-top, .qgd.is-entering .qgd-head, .qgd.is-entering .qgd-kpi, .qgd.is-entering .qgd-grid > .qgd-card { opacity: 0; translate: 0 14px; }
+.qgd.is-entering .qgd-side { opacity: 0; }
+.qgd.is-entering .qgd-top, .qgd.is-entering .qgd-head, .qgd.is-entering .qgd-kpi, .qgd.is-entering .qgd-grid > .qgd-card { opacity: 0; }
 .qgd.is-entering.is-shown .qgd-side, .qgd.is-entering.is-shown .qgd-top, .qgd.is-entering.is-shown .qgd-head,
 .qgd.is-entering.is-shown .qgd-kpi, .qgd.is-entering.is-shown .qgd-grid > .qgd-card {
   opacity: 1; translate: 0 0; transition: opacity .6s ease var(--qgd-delay, 0s), translate .7s cubic-bezier(.16,1,.3,1) var(--qgd-delay, 0s); }
@@ -407,3 +407,27 @@
 
 /* Phone tabs keep the navy of the sidebar */
 .qgd-app.is-phone .qgd-nav { border-radius: 8px; min-height: 54px; }
+
+/* Hint above the demo (28/12): says it is a demo, with sample data, and gives a first thing to try. */
+.qgd-hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; margin: 0 0 14px; color: rgba(255,255,255,.92); }
+.qgd-hint-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.16);
+  font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.qgd-hint-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #4ADEB4; }
+.qgd-nav.is-cue { box-shadow: inset 0 0 0 2px #4ADEB4; }
+.qgd-nav.is-cue::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #4ADEB4; }
+.qgd-nav { position: relative; }
+@media (max-width: 767px) { .qgd-hint { justify-content: flex-start; font-size: 13.5px; margin-bottom: 12px; } }
+
+/* Phones (28/12): the hero opened on the title and buttons only, the demo started below the first screen.
+   Less top space, a tighter title and lead, buttons side by side: the top of the demo now shows on arrival.
+   !important because the exported Elementor rules for this section use it too. */
+@media (max-width: 767px) {
+  .elementor-element-3163985 { padding-top: 22px !important; }
+  .elementor-element-3163985 .elementor-element-a999b1a h1 { font-size: 31px !important; }
+  .elementor-element-3163985 .elementor-element-a999b1a > .elementor-widget-container { padding-bottom: 14px !important; }
+  .elementor-element-3163985 .elementor-element-72df71c p { font-size: 15.5px !important; }
+  .elementor-element-3163985 .qg-hero-buttons { display: flex !important; flex-wrap: nowrap; gap: 10px; }
+  .elementor-element-3163985 .qg-hero-buttons .elementor-button { flex: 1 1 0; min-width: 0; margin: 0 !important; padding: 14px 10px !important;
+    font-size: 13px !important; letter-spacing: .02em; text-align: center; justify-content: center; white-space: nowrap; }
+  .elementor-element-3163985 .qgd { margin-top: 26px; }
+}

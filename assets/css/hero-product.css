@@ -431,3 +431,31 @@
     font-size: 13px !important; letter-spacing: .02em; text-align: center; justify-content: center; white-space: nowrap; }
   .elementor-element-3163985 .qgd { margin-top: 26px; }
 }
+
+/* Hero actions (28/12): the two big uppercase pills took the eye away from the demo.
+   One compact "Book a demo" button in sentence case; "See how it works" becomes a plain text link.
+   Placed last so it wins over the phone block above and main.css (5f16e98 rules). */
+.elementor-element-3163985 .qg-hero-buttons { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.elementor-element-3163985 .qg-hero-buttons .elementor-button {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  min-height: 44px; margin: 0 !important; padding: 11px 22px !important; border: 0 !important; border-radius: 999px;
+  font-size: 16px !important; font-weight: 600 !important; line-height: 22px !important; letter-spacing: 0 !important;
+  text-transform: none !important; white-space: nowrap; }
+.elementor-element-3163985 .qg-hero-buttons .qg-button-secondary,
+.elementor-element-3163985 .qg-hero-buttons .qg-button-secondary:hover,
+.elementor-element-3163985 .qg-hero-buttons .qg-button-secondary:focus {
+  padding: 10px 0 !important; justify-content: flex-start !important; border: 0 !important; background: none !important; color: rgba(255,255,255,.92) !important;
+  text-decoration: none !important; }
+.elementor-element-3163985 .qg-hero-buttons .qg-button-secondary .elementor-button-text {
+  text-decoration: underline; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 5px; }
+.elementor-element-3163985 .qg-hero-buttons .qg-button-secondary:hover { color: #fff !important; }
+.elementor-element-3163985 .qg-hero-buttons .qg-button-secondary:hover .elementor-button-text { text-decoration-color: #fff; }
+.elementor-element-3163985 .qg-hero-buttons .qg-button-secondary .elementor-button-text::after { content: " \2192"; }
+.elementor-element-3163985 .qg-hero-buttons a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.elementor-element-3163985 .qgd { margin-top: 36px; }
+@media (max-width: 767px) {
+  .elementor-element-3163985 .qg-hero-buttons { flex-wrap: nowrap; gap: 20px; }
+  .elementor-element-3163985 .qg-hero-buttons .elementor-button { font-size: 15px !important; padding: 11px 20px !important; }
+  .elementor-element-3163985 .qg-hero-buttons .qg-button-secondary { padding: 11px 0 !important; }
+  .elementor-element-3163985 .qgd { margin-top: 26px; }
+}

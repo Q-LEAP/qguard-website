@@ -110,3 +110,45 @@
   const requested = new URLSearchParams(window.location.search).get("role");
   if (!requested || !selectRole(requested)) selectRole(tabs[0].dataset.role);
 })();
+
+/* Footer: on phones each link column folds behind its title (one button per column); on wider screens
+ * the titles are plain headings again and every list is shown. Without JS nothing is folded. */
+(function () {
+  "use strict";
+
+  const columns = [...document.querySelectorAll(".qg-footer-col")];
+  if (!columns.length) return;
+  const phoneQuery = window.matchMedia("(max-width: 767px)");
+
+  function fold(column) {
+    const title = column.querySelector(".qg-footer-title");
+    const list = column.querySelector(".qg-footer-list");
+    if (title.querySelector(".qg-footer-toggle")) return;
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "qg-footer-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", list.id || (list.id = title.id + "-list"));
+    toggle.textContent = title.textContent;
+    title.textContent = "";
+    title.appendChild(toggle);
+    list.hidden = true;
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      list.hidden = !open;
+    });
+  }
+
+  function unfold(column) {
+    const title = column.querySelector(".qg-footer-title");
+    const toggle = title.querySelector(".qg-footer-toggle");
+    if (!toggle) return;
+    title.textContent = toggle.textContent;
+    column.querySelector(".qg-footer-list").hidden = false;
+  }
+
+  const apply = () => columns.forEach(phoneQuery.matches ? fold : unfold);
+  apply();
+  phoneQuery.addEventListener("change", apply);
+})();

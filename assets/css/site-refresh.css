@@ -327,3 +327,77 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
   .elementor-icon-box-title > a, .elementor-widget-button .elementor-button-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
+
+/* ---------- Footer (29/12): a brand column, short balanced link columns, folding sections on phones ---------- */
+.qg-footer { padding-top: 64px; }
+.qg-footer-grid { display: grid; grid-template-columns: minmax(220px, 1.25fr) 3.75fr; gap: 48px; padding-bottom: 56px; }
+.qg-footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+/* The logo file carries a transparent margin on its left: pull it back onto the text edge. */
+.qg-footer-logo img { display: block; width: 140px; height: auto; margin-left: -8px; }
+.qg-footer .qg-footer-pitch { max-width: 260px; margin: 0; font: 400 15px/1.6 Lato, sans-serif; color: #d2d2d2; }
+.qg-footer .qg-footer-pitch a { white-space: nowrap; color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .35); }
+.qg-footer .qg-footer-cta {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px;
+  font: 700 15px/1 Lato, sans-serif; color: #fff;
+  transition: background-color .2s ease, color .2s ease;
+}
+.qg-footer .qg-footer-cta:hover { background: #fff; color: #292e31; }
+.qg-footer-lux { display: block; width: 46px; height: auto; opacity: .85; }
+
+.qg-footer-nav { display: grid; grid-template-columns: 1fr 1.9fr 1fr 1.1fr; gap: 32px; }
+.qg-footer .qg-footer-title {
+  margin: 0 0 18px; padding: 0; border: 0;
+  font: 700 12px/1.4 Lato, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255, 255, 255, .55);
+}
+.qg-footer .qg-footer-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+/* Roles run down two columns that flow on their own, so a role on two lines never leaves a hole in the other. */
+.qg-footer .is-roles .qg-footer-list { display: block; columns: 2; column-gap: 24px; }
+.qg-footer .is-roles .qg-footer-list li { break-inside: avoid; margin-bottom: 12px; }
+.qg-footer .qg-footer-list[hidden] { display: none; }
+.qg-footer .qg-footer-list li { margin: 0; padding: 0; border: 0; box-shadow: none; font: 400 15px/1.4 Lato, sans-serif; }
+.qg-footer .qg-footer-list a { border: 0; color: #d2d2d2; }
+.qg-footer .qg-footer-list a:hover, .qg-footer .qg-footer-pitch a:hover { color: #fff; }
+.qg-footer .qg-footer-place { color: rgba(255, 255, 255, .55); }
+
+.qg-footer .footer-btm-bar { padding: 22px 0; }
+.qg-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+/* Bootstrap's clearfix pseudo-elements would count as flex items and push both lines to the middle. */
+.qg-footer-bottom::before, .qg-footer-bottom::after { display: none; }
+.qg-footer-bottom p { margin: 0; font: 400 14px/1.5 Lato, sans-serif; color: rgba(255, 255, 255, .6); }
+.qg-footer-bottom a { color: rgba(255, 255, 255, .8); }
+.qg-footer-bottom span[aria-hidden] { margin: 0 10px; }
+
+@media (max-width: 1024px) {
+  .qg-footer-grid { grid-template-columns: 1fr; gap: 40px; }
+  .qg-footer .qg-footer-pitch { max-width: 420px; }
+}
+/* Tablets: the brand column becomes one line above the links instead of a tall empty block. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .qg-footer-brand { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+}
+@media (max-width: 767px) {
+  .qg-footer { padding-top: 48px; }
+  .qg-footer-grid { gap: 32px; padding-bottom: 32px; }
+  .qg-footer-nav { grid-template-columns: 1fr; gap: 0; }
+  .qg-footer-col { border-top: 1px solid rgba(255, 255, 255, .1); }
+  .qg-footer-col:last-child { border-bottom: 1px solid rgba(255, 255, 255, .1); }
+  .qg-footer .qg-footer-title { margin: 0; }
+  .qg-footer .qg-footer-list { padding: 4px 0 20px; }
+  .qg-footer-bottom { flex-direction: column; align-items: center; text-align: center; }
+  /* Folding sections, set up by site-refresh.js (without JS every list stays open). */
+  .qg-footer-toggle {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px;
+    padding: 0; border: 0; background: none; cursor: pointer;
+    font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left;
+  }
+  .qg-footer-toggle::after {
+    content: ""; width: 8px; height: 8px; margin-right: 4px;
+    border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+    transition: transform .25s var(--qg-ease);
+  }
+  .qg-footer-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); }
+  .qg-footer-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .qg-footer-toggle::after { transition: none; } }

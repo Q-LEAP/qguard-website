@@ -19,6 +19,7 @@
       tab.tabIndex = active ? 0 : -1;
       panels[position].hidden = !active;
     });
+    panels[index].dispatchEvent(new CustomEvent("qg-steps:show", { bubbles: true }));
     if (moveFocus) tabs[index].focus();
   }
 

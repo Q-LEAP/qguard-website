@@ -84,3 +84,18 @@
   .qg-steps-tab, .qg-steps-number { transition: none; }
 }
 .qg-steps-panel:focus-visible { outline: 2px solid var(--qg-violet); outline-offset: 6px; border-radius: 12px; }
+
+/* Screens filling themselves in (shot-reveal.js): layers sit exactly over the picture inside its frame. */
+.qg-steps-shot { position: relative; }
+.qg-reveal-fx {
+  --reveal-inset: 13px; /* 1px frame + 12px padding of the screenshot */
+  position: absolute;
+  inset: var(--reveal-inset);
+  pointer-events: none;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.qg-reveal-layer { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; opacity: 0; }
+.qg-reveal-layer.is-rise { transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; }
+.qg-reveal-layer.is-fade { transition: opacity .35s ease; }
+.qg-reveal-layer.is-shown { opacity: 1; transform: none; }
+@media (max-width: 767px) { .qg-reveal-fx { --reveal-inset: 7px; } }

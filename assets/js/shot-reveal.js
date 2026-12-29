@@ -52,11 +52,10 @@
   let stopCurrent = () => {};
 
   function play(img) {
+    if (img.closest(".qg-steps-panel").hidden) return; // a late load for a step the visitor already left
     stopCurrent();
     const scene = scenes[fileOf(img)];
     if (!scene || reducedMotion.matches || !img.complete || !img.naturalWidth) return;
-    const panel = img.closest(".qg-steps-panel");
-    if (panel.hidden) return;
 
     const effects = document.createElement("div");
     effects.className = "qg-reveal-fx";

@@ -1,0 +1,85 @@
+/* "Easy to use" section: the product journey told in three steps, one large screenshot at a time. */
+.qg-steps { max-width: 1040px; margin: 0 auto; }
+
+.qg-steps-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 6px;
+  width: fit-content;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: var(--qg-tint);
+}
+.qg-steps-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--qg-navy);
+  font: 700 16px/1.2 Lato, sans-serif;
+  cursor: pointer;
+  transition: background-color .25s var(--qg-ease), color .25s var(--qg-ease), box-shadow .25s var(--qg-ease);
+}
+.qg-steps-tab:hover { background: rgba(74, 59, 235, .08); }
+.qg-steps-tab:focus-visible { outline: 2px solid var(--qg-violet); outline-offset: 2px; }
+.qg-steps-tab[aria-selected="true"] {
+  background: #fff;
+  color: var(--qg-violet);
+  box-shadow: 0 4px 14px -6px rgba(14, 13, 44, .25);
+}
+.qg-steps-number {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(58, 59, 116, .12);
+  font-size: 14px;
+  transition: background-color .25s var(--qg-ease), color .25s var(--qg-ease);
+}
+.qg-steps-tab[aria-selected="true"] .qg-steps-number { background: var(--qg-violet); color: #fff; }
+
+/* Panels keep their own height: only the link below moves, and only when the visitor picks a step. */
+.qg-steps-panel { margin: 0; animation: qg-steps-in .35s ease both; }
+.qg-steps-panel[hidden] { display: none; }
+@keyframes qg-steps-in { from { opacity: 0; } to { opacity: 1; } }
+.qg-steps-caption {
+  max-width: 720px;
+  text-wrap: balance;
+  margin: 0 auto 20px;
+  text-align: center;
+  font: 400 17px/1.6 Lato, sans-serif;
+  color: var(--qg-text);
+}
+.qg-steps-shot { display: block; }
+.qg-steps-hint { display: none; margin: 12px 0 0; text-align: center; font: 400 14px/1.4 Lato, sans-serif; color: var(--qg-text); }
+/* Same frame as the "Why Q-Guard" shot: the captures are cropped flush, the padding keeps their edges clear of the rounded corners. */
+.elementor .qg-steps-shot img.qg-shot {
+  border: 1px solid rgba(14, 13, 44, .10);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -12px rgba(14, 13, 44, .22);
+  padding: 12px;
+  background: #f7f6fd;
+  box-sizing: border-box;
+}
+.qg-steps-more { margin: 28px 0 0; text-align: center; font: 700 16px/1.5 Lato, sans-serif; }
+.qg-steps-more a { color: var(--qg-violet); text-decoration: none; }
+.qg-steps-more a:hover { text-decoration: underline; }
+
+@media (max-width: 767px) {
+  .qg-steps-tabs { gap: 4px; margin-bottom: 16px; }
+  .qg-steps-tab { gap: 6px; padding: 8px 12px 8px 8px; font-size: 15px; }
+  .qg-steps-number { width: 22px; height: 22px; font-size: 12px; }
+  .qg-steps-caption { font-size: 16px; margin-bottom: 16px; }
+  .elementor .qg-steps-shot img.qg-shot { border-radius: 8px; padding: 6px; }
+  .qg-steps-hint { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qg-steps-panel { animation: none; }
+  .qg-steps-tab, .qg-steps-number { transition: none; }
+}

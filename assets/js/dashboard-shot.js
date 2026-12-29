@@ -8,7 +8,10 @@
 
   const shot = document.querySelector("img[data-qg-dashshot]");
   if (!shot || !("IntersectionObserver" in window)) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  /* Without clip-path insets every layer would show the whole capture; without container units the counters lose their size. */
+  if (!window.CSS || !CSS.supports("clip-path", "inset(1% 2% 3% 4%)") || !CSS.supports("font-size", "1cqw")) return;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducedMotion.matches) return;
 
   const imageWidth = 1600;
   const imageHeight = 819;
@@ -89,9 +92,9 @@
     }
     requestAnimationFrame(tick);
 
-    window.setTimeout(() => {
-      effects.remove(); // the untouched <img> underneath is the final picture
-    }, handBackDelay);
+    const handBack = () => effects.remove(); // the untouched <img> underneath is the final picture
+    window.setTimeout(handBack, handBackDelay);
+    reducedMotion.addEventListener("change", handBack, { once: true });
   }
 
   function mount() {
@@ -106,7 +109,7 @@
 
   /* Both pictures must be decoded before the start state shows, or the data would flash in and out. */
   const emptyPicture = new Image();
-  emptyPicture.src = shot.currentSrc.replace("shot-dashboard.webp", "shot-dashboard-empty.webp");
+  emptyPicture.src = new URL("shot-dashboard-empty.webp", new URL(shot.getAttribute("src"), document.baseURI)).href;
   const ready = Promise.all([emptyPicture.decode(), shot.decode ? shot.decode() : Promise.resolve()]);
 
   const observer = new IntersectionObserver((entries) => {

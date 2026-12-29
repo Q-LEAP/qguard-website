@@ -144,8 +144,11 @@
     const title = column.querySelector(".qg-footer-title");
     const toggle = title.querySelector(".qg-footer-toggle");
     if (!toggle) return;
+    const hadFocus = document.activeElement === toggle;
+    const list = column.querySelector(".qg-footer-list");
     title.textContent = toggle.textContent;
-    column.querySelector(".qg-footer-list").hidden = false;
+    list.hidden = false;
+    if (hadFocus) list.querySelector("a").focus(); // the focused button is gone: keep the keyboard in this column
   }
 
   const apply = () => columns.forEach(phoneQuery.matches ? fold : unfold);

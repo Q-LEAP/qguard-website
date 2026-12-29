@@ -1,0 +1,43 @@
+/* "Why Q-Guard" dashboard shot: the screenshot fills itself in once, when it scrolls into view.
+   Every layer is the screenshot itself (or a copy with the data removed), placed in the image's own
+   pixel grid (1600 x 819), so when the animation ends the picture is exactly the original capture. */
+.qg-dashshot { position: relative; }
+.qg-dashshot-fx {
+  --dashshot-inset: 13px; /* 1px frame + 12px padding of img.qg-shot */
+  position: absolute;
+  inset: var(--dashshot-inset);
+  container-type: inline-size;
+  pointer-events: none;
+  background: url("../images/product/shot-dashboard-empty.webp") 0 0 / 100% 100% no-repeat;
+}
+@media (max-width: 767px) { .qg-dashshot-fx { --dashshot-inset: 7px; } }
+
+.qg-dashshot-layer {
+  position: absolute;
+  inset: 0;
+  background: url("../images/product/shot-dashboard.webp") 0 0 / 100% 100% no-repeat;
+}
+
+/* KPI figures count up in a live font, then hand over to the screenshot's own pixels. */
+.qg-dashshot-count {
+  position: absolute;
+  margin: 0;
+  font: 700 1.96cqw/1 Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  transition: opacity .2s ease;
+}
+.qg-dashshot-figure { opacity: 0; transition: opacity .2s ease; }
+.qg-dashshot-fx.is-counted .qg-dashshot-figure { opacity: 1; }
+.qg-dashshot-fx.is-counted .qg-dashshot-count { opacity: 0; }
+
+/* Chart: the four series are drawn from left to right. */
+.qg-dashshot-chart { transition: clip-path 1.5s cubic-bezier(.45, 0, .2, 1) .25s; }
+
+/* Coverage list: rows arrive one after the other. */
+.qg-dashshot-row {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.qg-dashshot-fx.is-playing .qg-dashshot-row { opacity: 1; transform: none; }

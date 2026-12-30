@@ -43,10 +43,6 @@
   transition: background-color .25s var(--qg-ease), color .25s var(--qg-ease);
 }
 .qg-steps-tab[aria-selected="true"] .qg-steps-number { background: var(--qg-violet); color: #fff; }
-/* charte Q-Guard (30/12) : Record = corail (enregistrement), Detect = jaune, Run = vert d'eau ; texte foncé sur jaune et vert d'eau pour le contraste */
-#qg-step-tab-record .qg-steps-number { background: #FF5264; color: #fff; }
-#qg-step-tab-detect .qg-steps-number { background: #FCBD01; color: #0E0D2C; }
-#qg-step-tab-run .qg-steps-number { background: #38C5AB; color: #0E0D2C; }
 
 /* Panels keep their own height: only the link below moves, and only when the visitor picks a step. */
 .qg-steps-panel { margin: 0; animation: qg-steps-in .35s ease both; }

@@ -21,7 +21,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--qg-navy);
-  font: 700 16px/1.2 Lato, sans-serif;
+  font: 700 16px/1.2 Inter, sans-serif;
   cursor: pointer;
   transition: background-color .25s var(--qg-ease), color .25s var(--qg-ease), box-shadow .25s var(--qg-ease);
 }
@@ -43,6 +43,10 @@
   transition: background-color .25s var(--qg-ease), color .25s var(--qg-ease);
 }
 .qg-steps-tab[aria-selected="true"] .qg-steps-number { background: var(--qg-violet); color: #fff; }
+/* charte Q-Guard (30/12) : Record = corail (enregistrement), Detect = jaune, Run = vert d'eau ; texte foncé sur jaune et vert d'eau pour le contraste */
+#qg-step-tab-record .qg-steps-number { background: #FF5264; color: #fff; }
+#qg-step-tab-detect .qg-steps-number { background: #FCBD01; color: #0E0D2C; }
+#qg-step-tab-run .qg-steps-number { background: #38C5AB; color: #0E0D2C; }
 
 /* Panels keep their own height: only the link below moves, and only when the visitor picks a step. */
 .qg-steps-panel { margin: 0; animation: qg-steps-in .35s ease both; }
@@ -53,11 +57,11 @@
   text-wrap: balance;
   margin: 0 auto 20px;
   text-align: center;
-  font: 400 17px/1.6 Lato, sans-serif;
+  font: 400 17px/1.6 Inter, sans-serif;
   color: var(--qg-text);
 }
 .qg-steps-shot { display: block; }
-.qg-steps-hint { display: none; margin: 12px 0 0; text-align: center; font: 400 14px/1.4 Lato, sans-serif; color: var(--qg-text); }
+.qg-steps-hint { display: none; margin: 12px 0 0; text-align: center; font: 400 14px/1.4 Inter, sans-serif; color: var(--qg-text); }
 /* Same frame as the "Why Q-Guard" shot: the captures are cropped flush, the padding keeps their edges clear of the rounded corners. */
 .elementor .qg-steps-shot img.qg-shot {
   border: 1px solid rgba(14, 13, 44, .10);
@@ -67,7 +71,7 @@
   background: #f7f6fd;
   box-sizing: border-box;
 }
-.qg-steps-more { margin: 28px 0 0; text-align: center; font: 700 16px/1.5 Lato, sans-serif; }
+.qg-steps-more { margin: 28px 0 0; text-align: center; font: 700 16px/1.5 Inter, sans-serif; }
 .qg-steps-more a { color: var(--qg-violet); text-decoration: none; }
 .qg-steps-more a:hover { text-decoration: underline; }
 

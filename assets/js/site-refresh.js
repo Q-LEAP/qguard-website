@@ -155,3 +155,17 @@
   apply();
   phoneQuery.addEventListener("change", apply);
 })();
+
+/* KPI « In practice » (30/12) : les barres se remplissent quand la section arrive à l'écran */
+(() => {
+  const section = document.querySelector(".qg-trust.is-white");
+  if (!section || !section.querySelector(".qg-bars") || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  section.classList.add("qg-bars-anim");
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    section.classList.add("is-in");
+    observer.disconnect();
+  }, { threshold: 0.35 });
+  observer.observe(section);
+})();
